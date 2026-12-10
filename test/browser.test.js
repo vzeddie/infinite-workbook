@@ -50,9 +50,11 @@ test('offline build supports the complete tutorial, probation promotion, and rep
     assert.equal(await page.locator('#cellType').textContent(), 'Read-only');
     await cell('B2').press('ArrowRight');
     await cell('C2').press('Enter');
-    await input.fill('5');
-    await input.press('Enter');
+    const inline = page.getByRole('textbox', { name: 'Edit C2' });
+    await inline.fill('5');
+    await inline.press('Enter');
     assert.equal(await next.isDisabled(), true);
+    await cell('C2').click();
     await edit('6');
     await next.click();
     assert.equal(await next.isDisabled(), true, 'a hardcoded number does not respond to changing demand');
@@ -322,6 +324,123 @@ test('both Pages editions load independently and the simulator artifact omits th
     assert.equal(Object.hasOwn(sim, 'midnight'), false);
     await openArtifact(page, false, true);
     assert.equal(await page.locator('#dayLabel').innerText(), '12:00 AM');
+  } finally {
+    await browser.close();
+  }
+});
+
+test('scrolling to the last worksheet row leaves every control bar in view', { timeout: 20000 }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 360, height: 780 }, { width: 667, height: 375 }]) {
+      const page = await browser.newPage({ viewport, hasTouch: viewport.width < 760, offline: true });
+      await openArtifact(page, false);
+      const bars = ['header', '.formula', '#tabs', '.status-bar', '#dayClock'];
+      const positions = () => page.evaluate(selectors => selectors.map(selector => {
+        const { top, bottom } = document.querySelector(selector).getBoundingClientRect();
+        return { top, bottom };
+      }), bars);
+      const initial = await positions();
+      for (const { top, bottom } of initial) {
+        assert.ok(top >= 0 && bottom <= viewport.height && bottom > top, JSON.stringify({ viewport, top, bottom }));
+      }
+      const grid = page.locator('.gridwrap');
+      const edge = await grid.evaluate(el => {
+        el.scrollTo(el.scrollWidth, el.scrollHeight);
+        return {
+          top: el.scrollTop, left: el.scrollLeft,
+          maxTop: el.scrollHeight - el.clientHeight,
+          maxLeft: el.scrollWidth - el.clientWidth,
+        };
+      });
+      assert.ok(edge.maxTop > 0 && Math.abs(edge.top - edge.maxTop) <= 1);
+      assert.ok(edge.maxLeft > 0 && Math.abs(edge.left - edge.maxLeft) <= 1);
+      assert.equal(await page.evaluate(() => window.scrollY), 0);
+      assert.deepEqual(await positions(), initial);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('drag and Shift select ranges, and direct cell edits commit or cancel like the formula bar', { timeout: 20000 }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    const page = await browser.newPage({ offline: true });
+    await openArtifact(page, false);
+    const cell = address => page.locator('[data-a="' + address + '"]');
+    const selectedRange = () => page.locator('.in-range').evaluateAll(cells => cells.map(cell => cell.dataset.a));
+    const first = await cell('B3').boundingBox();
+    const last = await cell('A2').boundingBox();
+    await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(last.x + last.width / 2, last.y + last.height / 2, { steps: 5 });
+    await page.mouse.up();
+    assert.deepEqual(await selectedRange(), ['A2', 'B2', 'A3', 'B3']);
+    await cell('B3').press('Shift+ArrowUp');
+    assert.deepEqual(await selectedRange(), ['A1', 'B1', 'A2', 'B2', 'A3', 'B3']);
+    await cell('D2').click();
+    await cell('D2').press('9');
+    let input = page.getByRole('textbox', { name: 'Edit D2' });
+    assert.equal(await input.inputValue(), '9');
+    assert.equal(await page.getByRole('textbox', { name: 'Cell formula' }).inputValue(), '9');
+    await input.press('Enter');
+    assert.equal(await cell('D2').innerText(), '9');
+    assert.equal(await page.locator('#address').innerText(), 'D3');
+    await cell('D2').dblclick();
+    input = page.getByRole('textbox', { name: 'Edit D2' });
+    assert.equal(await input.inputValue(), '9');
+    await input.fill('12');
+    await input.press('Escape');
+    assert.equal(await cell('D2').innerText(), '9');
+    await cell('D2').press('F2');
+    await input.fill('=3*2');
+    await input.press('Tab');
+    assert.equal(await cell('D2').innerText(), '6');
+    await cell('B2').dblclick();
+    await cell('B2').press('x');
+    assert.equal(await page.locator('.cell-editor').count(), 0);
+    assert.equal(await cell('B2').innerText(), 'Jo Rivera');
+    await page.reload();
+    assert.equal(await cell('D2').innerText(), '6');
+    await cell('D2').click();
+    assert.equal(await page.getByRole('textbox', { name: 'Cell formula' }).inputValue(), '=3*2');
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the inbox closes explicitly and highlights unread tutorial and daily mail', { timeout: 15000 }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    const page = await browser.newPage({ offline: true, reducedMotion: 'no-preference' });
+    await openArtifact(page, false);
+    const email = page.locator('#email');
+    const inbox = page.getByRole('dialog', { name: 'Emails' });
+    const animation = () => email.evaluate(button => getComputedStyle(button).animationName);
+    assert.equal(await email.textContent(), 'Emails (1)');
+    assert.equal(await animation(), 'unread-pulse');
+
+    await email.click();
+    await inbox.getByRole('button', { name: 'Close', exact: true }).click();
+    await inbox.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.activeElement?.id === 'email' &&
+      document.querySelector('#email').getAttribute('aria-expanded') === 'false');
+    assert.equal(await animation(), 'unread-pulse');
+
+    await email.click();
+    await inbox.getByRole('button', { name: /Monday dispatch/ }).click();
+    assert.equal(await email.textContent(), 'Emails');
+    assert.equal(await animation(), 'none');
+    await inbox.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+    await page.getByRole('button', { name: 'End Day', exact: true }).click();
+    assert.equal(await email.textContent(), 'Emails (1)');
+    assert.equal(await animation(), 'unread-pulse');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await animation(), 'none');
+    assert.ok(await email.evaluate(button => button.classList.contains('has-unread')));
   } finally {
     await browser.close();
   }

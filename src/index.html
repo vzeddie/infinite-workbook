@@ -10,7 +10,7 @@
   font: 14px/1.45 system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--text); background: #fff; }
+body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; margin: 0; color: var(--text); background: #fff; }
 button, input, summary { font: inherit; color: inherit; }
 button { cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: 3px; padding: 4px 9px; }
 button:disabled { opacity: .5; cursor: default; }
@@ -18,7 +18,7 @@ button:not(:disabled):hover, summary:hover { background: #e9efeb; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 [hidden] { display: none !important; }
 
-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; background: #f1f4f2; border-bottom: 1px solid var(--line); }
+header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; background: #f1f4f2; border-bottom: 1px solid var(--line); }
 header h1 { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 nav { display: flex; }
 nav details { position: relative; }
@@ -28,9 +28,9 @@ nav details[open] > summary { background: #dfe9e2; }
 .menu { position: absolute; top: 100%; left: 0; z-index: 5; min-width: 170px; padding: 4px; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 12px #0002; }
 .menu button { display: block; width: 100%; text-align: left; border: 0; padding: 7px 9px; white-space: nowrap; }
 
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; height: calc(100dvh - 35px); }
-.work { display: flex; flex-direction: column; min-width: 0; }
-.side { background: #f8faf9; border-left: 1px solid var(--line); min-width: 0; overflow-y: auto; }
+.layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr); }
+.work { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.side { background: #f8faf9; border-left: 1px solid var(--line); min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .side h2 { margin: 0 0 7px; font-size: 14px; }
 .side h3 { margin: 14px 0 4px; font-size: 13px; }
 .note, .reports { padding: 14px; }
@@ -43,18 +43,21 @@ body.training #objective, body.training .reports, body.training .operations-only
 body:not(.training).hide-reports .side { display: none; }
 body:not(.training).hide-reports .layout { grid-template-columns: minmax(0, 1fr); }
 
-.formula, .tabs, .status-bar { display: flex; align-items: center; gap: 6px; background: #f4f6f5; padding: 5px 9px; }
+.formula, .tabs, .status-bar { flex: none; display: flex; align-items: center; gap: 6px; background: #f4f6f5; padding: 5px 9px; }
 .formula { border-bottom: 1px solid var(--line); }
 .formula input { flex: 1; min-width: 40px; background: #fff; border: 1px solid #a6b1ab; border-radius: 2px; padding: 4px 6px; font-family: ui-monospace, monospace; }
 #address { min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
 #cellType { font-size: 11px; color: var(--muted); white-space: nowrap; }
-.gridwrap { flex: 1; overflow: auto; min-height: 0; background: #fff; }
+.gridwrap { flex: 1; overflow: auto; overscroll-behavior: contain; min-height: 0; background: #fff; }
 table { border-collapse: separate; border-spacing: 0; width: max-content; }
 th, td { height: 29px; padding: 2px 6px; white-space: nowrap; border-right: 1px solid #000; border-bottom: 1px solid #000; }
 th { background: #e8edea; font-size: 12px; font-weight: 500; position: sticky; top: 0; z-index: 2; }
 th:first-child, td:first-child { position: sticky; left: 0; min-width: 37px; text-align: center; background: #e8edea; z-index: 1; }
 th:first-child { z-index: 3; }
-td.cell { min-width: 108px; position: relative; cursor: cell; }
+td.cell { min-width: 108px; position: relative; cursor: cell; user-select: none; }
+td.in-range { background: #dcecdf; }
+td.cell .cell-editor { position: absolute; inset: 0; width: 100%; border: 2px solid var(--green);
+  padding: 0 4px; background: #fff; outline: none; user-select: text; }
 td.system { background: #f4f6f5; }
 td.control { background: #fff9e5; }
 td.selected { outline: 2px solid var(--green); outline-offset: -2px; }
@@ -75,11 +78,8 @@ td.focuscell:not(.selected) { box-shadow: inset 0 0 0 2px #9d6a10; }
 .log { max-height: 135px; overflow: auto; }
 @media (max-width: 760px) {
   header h1 { display: none; }
-  .layout { grid-template-columns: minmax(0, 1fr); height: auto; }
-  .work { min-height: 0; }
-  .side { border-left: 0; border-top: 1px solid var(--line); }
-  .gridwrap { flex: initial; max-height: 45vh; }
-  body.training .gridwrap { max-height: 180px; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .side { max-height: min(28dvh, 200px); border-left: 0; border-top: 1px solid var(--line); }
   nav details:last-child .menu { right: 0; left: auto; }
 }
 .company-only { display: none; }
@@ -101,6 +101,17 @@ td.focuscell:not(.selected) { box-shadow: inset 0 0 0 2px #9d6a10; }
 #messageList button { text-align: left; }
 #messageList button[aria-pressed="true"] { background: #e9efeb; }
 #messageBody { white-space: pre-wrap; }
+#email.has-unread {
+  background: #fff2c2;
+  border-color: #8e661f;
+  animation: unread-pulse 2.2s ease-in-out infinite;
+}
+@keyframes unread-pulse {
+  50% { background: #ffda78; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #email.has-unread { animation: none; }
+}
 </style>
 <!-- Edition styles -->
 </head>
@@ -170,7 +181,7 @@ td.focuscell:not(.selected) { box-shadow: inset 0 0 0 2px #9d6a10; }
 <dialog id="inbox" aria-labelledby="inbox-title">
   <div class="inbox-titlebar">
     <button id="inboxMove" type="button" aria-label="Move email window" title="Drag or use arrow keys"><span id="inbox-title">Emails</span></button>
-    <form method="dialog"><button>Close</button></form>
+    <button id="inboxClose" type="button">Close</button>
   </div>
   <div class="inbox-content">
     <div id="messageList"></div>
@@ -354,43 +365,173 @@ function shiftReport(h) {
   result.push('Net: $' + fmt(h.profit));
   return result.join('\n');
 }
-function review(){let l=L(),h=s.history.filter(x=>x.level===s.level).slice(-l.window),avg=k=>h.length?h.reduce((a,b)=>a+b[k],0)/h.length:0;return {count:h.length,sla:avg('sla'),profit:avg('profit'),quality:avg('quality'),over:h.filter(x=>x.overload).length,ok:h.length>=l.window&&avg('sla')>=l.score&&avg('profit')>=l.profit&&avg('quality')>=.99&&!h.some(x=>x.overload)}}function save(){if(companyMode)return saveCompany();if(replay)return true;s.build=BUILD;s.stamp=Date.now();try{localStorage.setItem(saveKey,JSON.stringify(s));return true}catch{return false}}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderGrid(){let hadFocus=$('grid').contains(document.activeElement);let cols=companyMode?26:sheet==='Training'?12:training()?7:has('expand')?16:10,rows=companyMode?100:sheet==='Training'?32:training()?7:has('expand')?30:14;let d=defs(sheet),html='<tr><th></th>'+Array.from({length:cols},(_,i)=>'<th>'+colname(i+1)+'</th>').join('')+'</tr>';for(let r=1;r<=rows;r++){html+='<tr><td>'+r+'</td>';for(let i=1;i<=cols;i++){let a=colname(i)+r,v=value(sheet,a),cl='cell'+(Object.hasOwn(d,a)&&!control(sheet,a)?' system':'')+(control(sheet,a)?' control':'')+(a===selected?' selected':'')+(training()&&lessons[s.tutorial].target===a?' focuscell':'')+(storyExtension?.legacy.visitor(s, sheet, a) ?? '');if(companyMode)cl+=storyView?.cellClass(sheet,a)??'';let kind=cellKind(sheet,a),display=typeof v==='number'?fmt(v):v;html+='<td class="'+cl+'" data-a="'+a+'" tabindex="'+(a===selected?0:-1)+'" aria-label="'+a+', '+kind+', '+esc(display)+'">'+esc(display)+'</td>'}html+='</tr>'}$('grid').innerHTML=html;if(hadFocus)focusCell()}function syncEdit(){let a=raw(sheet,selected);$('address').textContent=selected;$('cellType').textContent=cellKind(sheet,selected);$('edit').value=a;$('edit').disabled=(companyMode&&!!(dayRun||storyView?.active()))||(Object.hasOwn(defs(sheet),selected)&&!control(sheet,selected));$('apply').disabled=$('editCell').disabled=$('clearCell').disabled=$('edit').disabled}const hints=['E2: =MIN(F2,D7/C2) — process available cases within shift hours.','E2: =FLOOR(MIN(F2,D7/(C2+D2)),1)\nE3: =FLOOR(MIN(F3,MAX(0,D7-E2*(C2+D2))/(C3+D3)),1)\nE5: =SUM(E2*D2,E3*D3) — reserve review hours.','Add E4: =FLOOR(MIN(F4,MAX(0,D7-E2*(C2+D2)-E3*(C3+D3))/(C4+D4)),1)\nE5: =SUM(E2*D2,E3*D3,E4*D4)\nUse Contracts to examine changing requirements.','Use VLOOKUP(A2,Contracts!A2:D4,2,FALSE) to retrieve rates in a scratch cell. Compare revenue per hour and change department priority as needed.','Build a reconciliation formula in Audit!B5: =B3-B2. Optimize your staffing and contract mix.'];function render(){if(companyMode){renderCompany();return}$('hint').disabled=training();$('hint').textContent=s.showHint?'Hide formula hint':'Show formula hint';if(training())sheet=s.tutorial<5?'Training':'Operations';tutorialUI();let l=L(),q=scenario(),r=review(),h=s.last;$('stats').innerHTML=[['Treasury','$'+fmt(s.cash)],['Analysts',s.staff+' / '+l.staff],['Shift hours',q.budget],['Shift',s.ticks+1],['Role',l.name]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+esc(b)+'</b></div>').join('');$('objective').innerHTML='<b>'+esc(l.name)+'</b> · '+(s.level===0?'Process Accounts cases. E2 is your requested case count. B2 changes every shift; F2 includes backlog. Start paused, edit your formula, then run shifts.':s.level===1?'Compliance is now active. E3 controls cases; E5 allocates review hours. Unreviewed cases incur penalties.':s.level===2?'Client support is active. Contract workloads vary and available hours can fall. Coordinate three teams.':s.level===3?'Rates now fluctuate. Optimize service and margin using your contract table.':'Maintain a profitable, reliable operation. Reconcile the ledger.')+'<br><small>Processing uses staff hours first. Review uses any hours left. A plan above the hours available costs $12.</small>'+(s.showHint?'<div style="white-space:pre-wrap;margin-top:8px">'+esc(hints[Math.min(s.level,4)])+'</div>':'');$('recover').hidden=s.cash>=45;$('presence').textContent=storyExtension?.legacy.presence(s) ?? '';$('hire').disabled=s.staff>=l.staff||s.cash<45;$('fire').disabled=s.staff<=1;$('pause').textContent=s.paused?'Run':'Pause';$('speed').textContent='Speed: '+s.speed/1000+'s / shift';$('tabs').innerHTML=(training()?[sheet]:sheets()).map(x=>'<button data-sheet="'+x+'" class="'+(x===sheet?'active':'')+'">'+x+'</button>').join('');let line=(ok,a)=>'<div class="'+(ok?'pass':'fail')+'">'+(ok?'✓ ':'○ ')+a+'</div>';$('upgrades').innerHTML='<div class="upgrade"><b>Rolling '+l.window+'-shift review</b><p>Promotion requires every threshold simultaneously.</p>'+line(r.count>=l.window,r.count+' / '+l.window+' shifts')+line(r.sla>=l.score,fmt(r.sla*100)+'% / '+l.score*100+'% service')+line(r.profit>=l.profit,'$'+fmt(r.profit)+' / $'+l.profit+' net per shift')+line(r.quality>=.99,fmt(r.quality*100)+'% / 99% quality')+line(!r.over,r.over+' overloaded shifts / 0')+(l.unlock?'<button id="promote" '+(!r.ok?'disabled':'')+'>Accept promotion</button>':'<p>Executive operations ongoing.</p>')+'</div>';const plan=shiftPlan(q);$('plan').textContent=plan.processingHours+' h processing + '+plan.reviewHours+' h review / '+q.budget+' h available'+(plan.requested>q.budget?' · Over by '+(plan.requested-q.budget)+' h':'');$('plan').classList.toggle('fail',plan.requested>q.budget);$('report').textContent=shiftReport(h);$('help').textContent='Control cells set shift targets. Read-only cells show live inputs. Editable cells hold your own work.\n=F2  cell reference\n=MIN(F2,D7/C2)  bounded allocation\n'+Object.keys(funcs).filter(x=>has(funcs[x])).join(', ')+(has('market')?'\n=Contracts!B2':'')+(has('lookup')?'\n=VLOOKUP(A2,Contracts!A2:D4,2,FALSE)':'');$('log').textContent=s.logs.slice(-12).reverse().join('\n');renderGrid();if(!editing)syncEdit()}function commit(){if($('edit').disabled)return;s.cells[sheet]??={};s.cells[sheet][selected]=$('edit').value.trim();editing=false;$('status').textContent=sheet+'!'+selected+' · '+value(sheet,selected);render();save()}function cellKind(sh, cell) {
+function review(){let l=L(),h=s.history.filter(x=>x.level===s.level).slice(-l.window),avg=k=>h.length?h.reduce((a,b)=>a+b[k],0)/h.length:0;return {count:h.length,sla:avg('sla'),profit:avg('profit'),quality:avg('quality'),over:h.filter(x=>x.overload).length,ok:h.length>=l.window&&avg('sla')>=l.score&&avg('profit')>=l.profit&&avg('quality')>=.99&&!h.some(x=>x.overload)}}function save(){if(companyMode)return saveCompany();if(replay)return true;s.build=BUILD;s.stamp=Date.now();try{localStorage.setItem(saveKey,JSON.stringify(s));return true}catch{return false}}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderGrid(){if(inlineEditor)return;let hadFocus=$('grid').contains(document.activeElement);let cols=companyMode?26:sheet==='Training'?12:training()?7:has('expand')?16:10,rows=companyMode?100:sheet==='Training'?32:training()?7:has('expand')?30:14;let d=defs(sheet),html='<tr><th></th>'+Array.from({length:cols},(_,i)=>'<th>'+colname(i+1)+'</th>').join('')+'</tr>';for(let r=1;r<=rows;r++){html+='<tr><td>'+r+'</td>';for(let i=1;i<=cols;i++){let a=colname(i)+r,v=value(sheet,a),cl='cell'+(Object.hasOwn(d,a)&&!control(sheet,a)?' system':'')+(control(sheet,a)?' control':'')+(a===selected?' selected':'')+(training()&&lessons[s.tutorial].target===a?' focuscell':'')+(storyExtension?.legacy.visitor(s, sheet, a) ?? '');if(companyMode)cl+=storyView?.cellClass(sheet,a)??'';let kind=cellKind(sheet,a),display=typeof v==='number'?fmt(v):v;html+='<td class="'+cl+'" data-a="'+a+'" tabindex="'+(a===selected?0:-1)+'" aria-label="'+a+', '+kind+', '+esc(display)+'">'+esc(display)+'</td>'}html+='</tr>'}$('grid').innerHTML=html;if(activeRange())paintRange();if(hadFocus)focusCell()}function syncEdit(){let a=raw(sheet,selected);$('address').textContent=selected;$('cellType').textContent=cellKind(sheet,selected);$('edit').value=a;$('edit').disabled=(companyMode&&!!(dayRun||storyView?.active()))||(Object.hasOwn(defs(sheet),selected)&&!control(sheet,selected));$('apply').disabled=$('editCell').disabled=$('clearCell').disabled=$('edit').disabled}const hints=['E2: =MIN(F2,D7/C2) — process available cases within shift hours.','E2: =FLOOR(MIN(F2,D7/(C2+D2)),1)\nE3: =FLOOR(MIN(F3,MAX(0,D7-E2*(C2+D2))/(C3+D3)),1)\nE5: =SUM(E2*D2,E3*D3) — reserve review hours.','Add E4: =FLOOR(MIN(F4,MAX(0,D7-E2*(C2+D2)-E3*(C3+D3))/(C4+D4)),1)\nE5: =SUM(E2*D2,E3*D3,E4*D4)\nUse Contracts to examine changing requirements.','Use VLOOKUP(A2,Contracts!A2:D4,2,FALSE) to retrieve rates in a scratch cell. Compare revenue per hour and change department priority as needed.','Build a reconciliation formula in Audit!B5: =B3-B2. Optimize your staffing and contract mix.'];function render(){if(companyMode){renderCompany();return}$('hint').disabled=training();$('hint').textContent=s.showHint?'Hide formula hint':'Show formula hint';if(training())sheet=s.tutorial<5?'Training':'Operations';tutorialUI();let l=L(),q=scenario(),r=review(),h=s.last;$('stats').innerHTML=[['Treasury','$'+fmt(s.cash)],['Analysts',s.staff+' / '+l.staff],['Shift hours',q.budget],['Shift',s.ticks+1],['Role',l.name]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+esc(b)+'</b></div>').join('');$('objective').innerHTML='<b>'+esc(l.name)+'</b> · '+(s.level===0?'Process Accounts cases. E2 is your requested case count. B2 changes every shift; F2 includes backlog. Start paused, edit your formula, then run shifts.':s.level===1?'Compliance is now active. E3 controls cases; E5 allocates review hours. Unreviewed cases incur penalties.':s.level===2?'Client support is active. Contract workloads vary and available hours can fall. Coordinate three teams.':s.level===3?'Rates now fluctuate. Optimize service and margin using your contract table.':'Maintain a profitable, reliable operation. Reconcile the ledger.')+'<br><small>Processing uses staff hours first. Review uses any hours left. A plan above the hours available costs $12.</small>'+(s.showHint?'<div style="white-space:pre-wrap;margin-top:8px">'+esc(hints[Math.min(s.level,4)])+'</div>':'');$('recover').hidden=s.cash>=45;$('presence').textContent=storyExtension?.legacy.presence(s) ?? '';$('hire').disabled=s.staff>=l.staff||s.cash<45;$('fire').disabled=s.staff<=1;$('pause').textContent=s.paused?'Run':'Pause';$('speed').textContent='Speed: '+s.speed/1000+'s / shift';$('tabs').innerHTML=(training()?[sheet]:sheets()).map(x=>'<button data-sheet="'+x+'" class="'+(x===sheet?'active':'')+'">'+x+'</button>').join('');let line=(ok,a)=>'<div class="'+(ok?'pass':'fail')+'">'+(ok?'✓ ':'○ ')+a+'</div>';$('upgrades').innerHTML='<div class="upgrade"><b>Rolling '+l.window+'-shift review</b><p>Promotion requires every threshold simultaneously.</p>'+line(r.count>=l.window,r.count+' / '+l.window+' shifts')+line(r.sla>=l.score,fmt(r.sla*100)+'% / '+l.score*100+'% service')+line(r.profit>=l.profit,'$'+fmt(r.profit)+' / $'+l.profit+' net per shift')+line(r.quality>=.99,fmt(r.quality*100)+'% / 99% quality')+line(!r.over,r.over+' overloaded shifts / 0')+(l.unlock?'<button id="promote" '+(!r.ok?'disabled':'')+'>Accept promotion</button>':'<p>Executive operations ongoing.</p>')+'</div>';const plan=shiftPlan(q);$('plan').textContent=plan.processingHours+' h processing + '+plan.reviewHours+' h review / '+q.budget+' h available'+(plan.requested>q.budget?' · Over by '+(plan.requested-q.budget)+' h':'');$('plan').classList.toggle('fail',plan.requested>q.budget);$('report').textContent=shiftReport(h);$('help').textContent='Control cells set shift targets. Read-only cells show live inputs. Editable cells hold your own work.\n=F2  cell reference\n=MIN(F2,D7/C2)  bounded allocation\n'+Object.keys(funcs).filter(x=>has(funcs[x])).join(', ')+(has('market')?'\n=Contracts!B2':'')+(has('lookup')?'\n=VLOOKUP(A2,Contracts!A2:D4,2,FALSE)':'');$('log').textContent=s.logs.slice(-12).reverse().join('\n');renderGrid();if(!editing)syncEdit()}function commit(){if($('edit').disabled)return;closeInlineEditor();s.cells[sheet]??={};s.cells[sheet][selected]=$('edit').value.trim();editing=false;$('status').textContent=sheet+'!'+selected+' · '+value(sheet,selected);render();save()}function cellKind(sh, cell) {
   if (companyMode && storyView?.active()) return 'Read-only';
   if (control(sh, cell)) return 'Control';
   return Object.hasOwn(defs(sh), cell) ? 'Read-only' : 'Editable';
 }
-function focusCell() {
-  $('grid').querySelector('[data-a="' + selected + '"]')?.focus();
+let selectionRange = null;
+let pointerStart = null;
+let draggedRange = false;
+let inlineEditor = null;
+
+function gridCell(address) {
+  return $('grid').querySelector('[data-a="' + address + '"]');
 }
-function selectCell(cell) {
+
+function coordinates(address) {
+  const [, column, row] = /^([A-Z]+)(\d+)$/.exec(address);
+  return [colnum(column), Number(row)];
+}
+
+function activeRange() {
+  return selectionRange?.sheet === sheet && selectionRange.anchor === selected ? selectionRange.end : null;
+}
+
+function paintRange() {
+  const grid = $('grid');
+  for (const cell of grid.querySelectorAll('.in-range')) cell.classList.remove('in-range');
+  const end = activeRange();
+  if (!end || end === selected) return;
+  const [c1, r1] = coordinates(selected);
+  const [c2, r2] = coordinates(end);
+  for (let row = Math.min(r1, r2); row <= Math.max(r1, r2); row++) {
+    for (let col = Math.min(c1, c2); col <= Math.max(c1, c2); col++) {
+      grid.rows[row]?.cells[col]?.classList.add('in-range');
+    }
+  }
+}
+
+function extendSelection(address) {
+  selectionRange = { sheet, anchor: selected, end: address };
+  paintRange();
+}
+
+function focusCell() {
+  gridCell(selected)?.focus();
+}
+
+function selectCell(address) {
   if (editing) commit();
-  selected = cell;
-  renderGrid();
+  const previous = gridCell(selected);
+  if (previous) {
+    previous.classList.remove('selected');
+    previous.tabIndex = -1;
+  }
+  selected = address;
+  selectionRange = null;
+  const current = gridCell(selected);
+  current.classList.add('selected');
+  current.tabIndex = 0;
+  paintRange();
   syncEdit();
   focusCell();
   if (companyMode) storyView?.inspect();
 }
+
+function adjacentCell(address, dx, dy) {
+  const [column, row] = coordinates(address);
+  if (column + dx < 1 || row + dy < 1) return null;
+  const target = colname(column + dx) + (row + dy);
+  return gridCell(target) ? target : null;
+}
+
+function closeInlineEditor() {
+  const input = inlineEditor;
+  inlineEditor = null;
+  input?.remove();
+}
+
+function startInlineEdit(initial) {
+  if ($('edit').disabled || inlineEditor) return;
+  const input = document.createElement('input');
+  input.className = 'cell-editor';
+  input.setAttribute('aria-label', 'Edit ' + selected);
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.value = initial ?? $('edit').value;
+  $('edit').value = input.value;
+  editing = true;
+  inlineEditor = input;
+  selectionRange = null;
+  paintRange();
+  gridCell(selected).append(input);
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  input.oninput = () => { $('edit').value = input.value; };
+  input.onblur = () => { if (inlineEditor === input) commit(); };
+  input.onkeydown = event => {
+    if (event.isComposing || !['Escape', 'Enter', 'Tab'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      closeInlineEditor();
+      editing = false;
+      renderGrid();
+      syncEdit();
+      focusCell();
+      return;
+    }
+    const next = event.key === 'Tab' ? adjacentCell(selected, event.shiftKey ? -1 : 1, 0)
+      : adjacentCell(selected, 0, event.shiftKey ? -1 : 1);
+    commit();
+    if (next) selectCell(next);
+    else focusCell();
+  };
+}
+
+$('grid').onpointerdown = event => {
+  draggedRange = false;
+  pointerStart = null;
+  const address = event.target.dataset.a;
+  if (!address || event.button !== 0) return;
+  // Keep the editor alive until the cell click can commit and select its target.
+  if (inlineEditor) event.preventDefault();
+  if (event.pointerType === 'mouse' && !event.shiftKey) pointerStart = address;
+};
+$('grid').onpointermove = event => {
+  if (!(event.buttons & 1)) pointerStart = null;
+  const address = event.target.dataset.a;
+  if (!pointerStart || !address || (!draggedRange && pointerStart === address)) return;
+  if (companyMode && storyView?.active()) return;
+  if (!draggedRange) selectCell(pointerStart);
+  draggedRange = true;
+  extendSelection(address);
+};
+$('grid').onclick = event => {
+  const address = event.target.dataset.a;
+  if (!address || draggedRange) return;
+  if (event.shiftKey && !(companyMode && storyView?.active())) extendSelection(address);
+  else selectCell(address);
+};
+$('grid').ondblclick = event => {
+  if (event.target.dataset.a === selected) startInlineEdit();
+};
 $('grid').onkeydown = event => {
-  const cell = event.target.dataset.a;
-  if (!cell) return;
+  if (event.target.dataset.a !== selected || event.isComposing) return;
   if (event.key === 'Enter' || event.key === 'F2') {
     event.preventDefault();
-    if (!$('edit').disabled) {
-      $('edit').focus();
-      $('edit').select();
-    }
+    startInlineEdit();
     return;
   }
   const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-  if (!delta) return;
-  event.preventDefault();
-  const [, col, row] = /^([A-Z]+)(\d+)$/.exec(cell);
-  const nextCol = colnum(col) + delta[0];
-  const nextRow = Number(row) + delta[1];
-  if (nextCol < 1 || nextRow < 1) return;
-  const next = colname(nextCol) + nextRow;
-  if ($('grid').querySelector('[data-a="' + next + '"]')) selectCell(next);
+  if (delta) {
+    event.preventDefault();
+    const extend = event.shiftKey && !(companyMode && storyView?.active());
+    const next = adjacentCell(extend ? activeRange() || selected : selected, ...delta);
+    if (!next) return;
+    if (extend) {
+      extendSelection(next);
+      gridCell(next).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else selectCell(next);
+    return;
+  }
+  if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !$('edit').disabled) {
+    event.preventDefault();
+    startInlineEdit(event.key);
+  }
 };
+
 function exitTrainingReplay() {
   ({ workbook: s, sheet, selected } = replay);
   replay = null;
@@ -449,7 +590,7 @@ document.onkeydown = event => {
   }
 };
 $('exitReplay').onclick = exitTrainingReplay;
-$('grid').onclick=e=>{let a=e.target.dataset.a;if(a)selectCell(a)};$('grid').ondblclick=e=>{if(e.target.dataset.a&&!$('edit').disabled){$('edit').focus();$('edit').select()}};$('edit').oninput=()=>editing=true;$('edit').onkeydown=e=>{if(e.key==='Enter'){commit();$('edit').blur()}if(e.key==='Escape'){editing=false;syncEdit();$('edit').blur()}};$('apply').onclick=commit;$('tabs').onclick=e=>{if(e.target.dataset.sheet){if(editing)commit();sheet=e.target.dataset.sheet;selected='A1';render();if(companyMode)storyView?.inspect()}};$('upgrades').onclick=e=>{if(e.target.id==='promote'&&review().ok&&L().unlock){s.unlocks.push(L().unlock);s.level++;s.paused=true;s.cash+=100;log('Promotion approved: '+L().name+'. Transition stipend $100.');storyExtension?.legacy.afterPromotion(s, log);showReports(true);render();save()}};$('hire').onclick=()=>{if(s.staff<L().staff&&s.cash>=45){s.staff++;s.cash-=45;log('Analyst onboarded.');render();save()}};$('fire').onclick=()=>{if(s.staff>1){s.staff--;log('Analyst released.');render();save()}};$('hint').onclick=()=>{s.showHint=!s.showHint;if(s.showHint)showReports(true);render();save()};$('pause').onclick=()=>{if(training())return;s.paused=!s.paused;render();save()};$('step').onclick=()=>{if(training())return;tick();render();save()};let last=Date.now();$('speed').onclick=()=>{s.speed=s.speed===3000?1000:s.speed===1000?6000:3000;render();save()};$('save').onclick=()=>{$('status').textContent=save()?'Saved locally.':'Local storage unavailable; export instead.'};$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...s,build:BUILD},null,2)],{type:'application/json'}));a.download=companyMode?'exl-'+edition+'-save.json':'infinite-workbook-v03-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!isWorkbook(x))throw Error();s={...base(),...x,paused:true};sheet='Operations';selected='E2';editing=false;save();render()}catch{alert('Invalid v0.3 save file.')}e.target.value=''};$('recover').onclick=()=>{if(s.cash<45){s.cash=150;s.paused=true;log('Supervisor approved a recovery budget. Review your formulas before resuming.');render();save()}};$('reset').onclick=()=>{if(confirm('Erase this workbook and start over?')){s=base();sheet='Operations';selected='E2';editing=false;save();render()}};
+$('edit').oninput=()=>editing=true;$('edit').onkeydown=e=>{if(e.key==='Enter'){commit();$('edit').blur()}if(e.key==='Escape'){editing=false;syncEdit();$('edit').blur()}};$('apply').onclick=commit;$('tabs').onclick=e=>{if(e.target.dataset.sheet){if(editing)commit();sheet=e.target.dataset.sheet;selected='A1';selectionRange=null;render();if(companyMode)storyView?.inspect()}};$('upgrades').onclick=e=>{if(e.target.id==='promote'&&review().ok&&L().unlock){s.unlocks.push(L().unlock);s.level++;s.paused=true;s.cash+=100;log('Promotion approved: '+L().name+'. Transition stipend $100.');storyExtension?.legacy.afterPromotion(s, log);showReports(true);render();save()}};$('hire').onclick=()=>{if(s.staff<L().staff&&s.cash>=45){s.staff++;s.cash-=45;log('Analyst onboarded.');render();save()}};$('fire').onclick=()=>{if(s.staff>1){s.staff--;log('Analyst released.');render();save()}};$('hint').onclick=()=>{s.showHint=!s.showHint;if(s.showHint)showReports(true);render();save()};$('pause').onclick=()=>{if(training())return;s.paused=!s.paused;render();save()};$('step').onclick=()=>{if(training())return;tick();render();save()};let last=Date.now();$('speed').onclick=()=>{s.speed=s.speed===3000?1000:s.speed===1000?6000:3000;render();save()};$('save').onclick=()=>{$('status').textContent=save()?'Saved locally.':'Local storage unavailable; export instead.'};$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...s,build:BUILD},null,2)],{type:'application/json'}));a.download=companyMode?'exl-'+edition+'-save.json':'infinite-workbook-v03-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!isWorkbook(x))throw Error();s={...base(),...x,paused:true};sheet='Operations';selected='E2';editing=false;save();render()}catch{alert('Invalid v0.3 save file.')}e.target.value=''};$('recover').onclick=()=>{if(s.cash<45){s.cash=150;s.paused=true;log('Supervisor approved a recovery budget. Review your formulas before resuming.');render();save()}};$('reset').onclick=()=>{if(confirm('Erase this workbook and start over?')){s=base();sheet='Operations';selected='E2';editing=false;save();render()}};
 const edition = storyExtension ? 'story' : 'simulator';
 const companyKey = storyExtension ? 'infinite-workbook-exl-v1' : 'infinite-workbook-exl-simulator-v1';
 function acceptsCompany(state) {
@@ -490,7 +631,9 @@ function renderClock() {
 
 function renderInbox() {
   const unread = s.inbox.filter(message => !message.read).length;
-  $('email').textContent = unread ? 'Emails (' + unread + ')' : 'Emails';
+  const launcher = $('email');
+  launcher.textContent = unread ? 'Emails (' + unread + ')' : 'Emails';
+  launcher.classList.toggle('has-unread', unread > 0);
   $('messageList').innerHTML = s.inbox.map((message, index) =>
     '<button type="button" data-mail="' + index + '" aria-pressed="' + (index === selectedMail) + '">' +
     (message.read ? '' : '<strong>Unread · </strong>') + esc(message.subject) + '</button>').reverse().join('');
@@ -605,6 +748,7 @@ function setupInboxWindow() {
     placed = true;
     launcher.setAttribute('aria-expanded', 'true');
   };
+  $('inboxClose').onclick = () => inbox.close();
   inbox.onclose = () => {
     launcher.setAttribute('aria-expanded', 'false');
     if (inbox.contains(document.activeElement) || document.activeElement === document.body) launcher.focus();

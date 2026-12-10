@@ -76,16 +76,18 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           asset="infinite-workbook-$VERSION.html"
+          story_asset="infinite-workbook-story-$VERSION.html"
           if gh release view "$VERSION" >/dev/null 2>&1; then
             mkdir -p dist
-            gh release download "$VERSION" --pattern "$asset" --dir dist
+            gh release download "$VERSION" --pattern "$asset" --pattern "$story_asset" --dir dist
           else
             node tools/release-notes.js "$VERSION" > "$RUNNER_TEMP/notes.json"
             node build.js "$VERSION" "$RUNNER_TEMP/notes.json"
           fi
-          WORKBOOK_ARTIFACT="$PWD/dist/$asset" npm run test:browser
-          mkdir site
+          WORKBOOK_ARTIFACT="$PWD/dist/$asset" WORKBOOK_STORY_ARTIFACT="$PWD/dist/$story_asset" npm run test:browser
+          mkdir -p site/story
           cp "dist/$asset" site/index.html
+          cp "dist/$story_asset" site/story/index.html
 
       - name: Publish the tested release
         env:
@@ -101,7 +103,7 @@ jobs:
           if ! gh release view "$VERSION" >/dev/null 2>&1; then
             jq -r --arg version "$VERSION" '.[] | select(.version == $version) | .body' \
               "$RUNNER_TEMP/notes.json" > "$RUNNER_TEMP/release.md"
-            gh release create "$VERSION" "dist/infinite-workbook-$VERSION.html" \
+            gh release create "$VERSION" "dist/infinite-workbook-$VERSION.html" "dist/infinite-workbook-story-$VERSION.html" \
               --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/release.md" --latest
           fi
 

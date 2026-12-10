@@ -1,8 +1,12 @@
 # Infinite Workbook
 
-Manage a service team through formulas in a spreadsheet. Learn the workbook at Meridian Business Services, allocate staff hours, and earn promotions by building plans that keep working as conditions change.
+Run a two-person service company in ExL. Assign employees to Processing or Review, use formulas to plan hours, and dispatch the workday. The Emails inbox carries dispatch instructions, client offers, and recaps. Close the day to save locally, and check Payroll before Friday settlement.
 
-[Play on GitHub Pages](https://vzeddie.github.io/infinite-workbook/) · [Download a release for offline play](https://github.com/vzeddie/infinite-workbook/releases)
+[Play the simulator](https://vzeddie.github.io/infinite-workbook/) · [Play the story edition](https://vzeddie.github.io/infinite-workbook/story/)
+
+The simulator and story edition use separate saves. Pre-split ExL saves open in the story edition. The archived Meridian prototype is available through `?prototype=1`.
+
+[Download a release for offline play](https://github.com/vzeddie/infinite-workbook/releases)
 
 ## Develop and test
 
@@ -16,7 +20,7 @@ npm test
 
 On Linux, `npx playwright install --with-deps chromium` also installs required browser libraries. For managed Cloud Chromium, run `CHROMIUM_PATH=/usr/bin/chromium npm test` to test the artifact through a local browser route.
 
-Run `npm run build` to generate `dist/infinite-workbook-v0.3.0.html`. Open the generated file in a browser, or serve `dist` with a local static server. To produce a different local version, run `node build.js vX.Y.Z`. Builds record the checked-out Git commit. The published artifact is self-contained and can be downloaded and played offline.
+Run `npm run build` to generate `dist/infinite-workbook-v0.3.0.html` and `dist/infinite-workbook-story-v0.3.0.html`. Open either file in a browser, or serve `dist` with a local static server. Only the story edition bundles the story extension. To produce a different local version, run `node build.js vX.Y.Z`. Builds record the checked-out Git commit. The published artifact is self-contained and can be downloaded and played offline.
 
 ## Releases
 

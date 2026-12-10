@@ -24,13 +24,25 @@ const fields = {
   NOTES: sections.join('\n') || '<p>No release notes available.</p>',
   LICENSE: escapeHtml(read('LICENSE.md').trim()),
 };
-const html = read('src/index.html').replace(/@@([A-Z]+)@@/g, (placeholder, key) => {
-  if (!Object.hasOwn(fields, key)) throw new Error('Unrecognized build placeholder ' + placeholder);
-  return fields[key];
-});
-
+const template = read('src/index.html').replace('<script src="company.js"></script>',
+  () => '<script>\n' + read('src/company.js') + '</script>');
+const pages = 'https://vzeddie.github.io/infinite-workbook/';
 const dist = join(root, 'dist');
 mkdirSync(dist, { recursive: true });
-const artifact = join(dist, `infinite-workbook-${version}.html`);
-writeFileSync(artifact, html);
-console.log(artifact);
+for (const story of [false, true]) {
+  const metadata = {
+    ...fields,
+    EDITIONURL: story ? pages : pages + 'story/',
+    EDITIONLINK: story ? 'Simulator edition' : 'Story edition',
+  };
+  const html = template
+    .replace('<!-- Edition styles -->', () => story ? '<style>\n' + read('src/story.css') + '</style>' : '')
+    .replace('<!-- Edition script -->', () => story ? '<script>\n' + read('src/story.js') + '</script>' : '')
+    .replace(/@@([A-Z]+)@@/g, (placeholder, key) => {
+      if (!Object.hasOwn(metadata, key)) throw new Error('Unrecognized build placeholder ' + placeholder);
+      return metadata[key];
+    });
+  const artifact = join(dist, `infinite-workbook-${story ? 'story-' : ''}${version}.html`);
+  writeFileSync(artifact, html);
+  console.log(artifact);
+}

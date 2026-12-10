@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.js",
     "test": "npm run test:unit && npm run build && npm run test:browser",
-    "test:unit": "node --test test/game.test.js test/release.test.js",
+    "test:unit": "node --test test/game.test.js test/release.test.js test/company.test.js test/story.test.js",
     "test:browser": "node --test test/browser.test.js"
   },
   "devDependencies": {

@@ -1,7 +1,192 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infinite Workbook — @@VERSION@@</title><style>
-:root{color-scheme:dark;--bg:#151a18;--panel:#202723;--line:#38423c;--text:#dce6df;--muted:#99aa9f;--green:#80c69b;--amber:#d5b77d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif}button,input{font:inherit;color:inherit}button{background:#28382e;border:1px solid #47604f;border-radius:5px;padding:8px 12px;cursor:pointer}button:hover{background:#354b3d}button:disabled{opacity:.4;cursor:default}header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);gap:12px}h1{font-size:19px;margin:0;letter-spacing:-.5px}small,.muted{color:var(--muted)}.stats{display:flex;gap:24px;flex-wrap:wrap;padding:18px 20px;border-bottom:1px solid var(--line)}.stat b{display:block;font-size:23px;color:var(--green);font-variant-numeric:tabular-nums}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:75vh}.work{min-width:0}.side{border-left:1px solid var(--line);padding:16px;background:#1b221e}.side h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:18px 0 10px}.toolbar,.tabs,.formula{display:flex;gap:6px;padding:10px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}.formula input{background:#111714;border:1px solid var(--line);padding:8px;flex:1;min-width:100px;border-radius:4px}.formula span{min-width:38px;text-align:center}.gridwrap{overflow:auto;max-height:65vh;min-height:300px}table{border-collapse:collapse;width:max-content;min-width:100%;table-layout:fixed}th,td{border:1px solid var(--line);height:34px;min-width:112px;max-width:160px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}th{background:#252e28;color:var(--muted);font-weight:400;position:sticky;top:0;z-index:1}th:first-child,td:first-child{min-width:38px;width:38px;text-align:center;background:#252e28;color:var(--muted);position:sticky;left:0}td.cell{cursor:cell;position:relative}td.system{color:#a1b5aa;background:#202a24}td.control{background:#302b20;color:var(--amber)}td.selected{outline:2px solid var(--green);outline-offset:-2px}td.visitor{outline:2px solid #a18ab9;outline-offset:-2px}td.visitor:after{content:'Anonymous';position:absolute;right:2px;top:0;font-size:9px;color:#c5addb;background:#352e40}.tabs button.active{border-color:var(--green);color:var(--green)}.upgrade{border:1px solid var(--line);padding:10px;margin:8px 0;border-radius:6px}.upgrade p{margin:5px 0 9px;font-size:12px;color:var(--muted)}.log{font:12px/1.6 monospace;white-space:pre-wrap;max-height:170px;overflow:auto;color:#a8b9ac}.note{padding:12px;background:#232d26;border-bottom:1px solid var(--line);line-height:1.5}.badge{color:#c5addb;font-size:12px}.hidden{display:none}#help{white-space:pre-wrap;font:12px/1.6 monospace}footer{padding:10px;color:var(--muted);font-size:12px} @media(max-width:800px){.layout{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line)}.stats{gap:14px}.stat b{font-size:19px}.gridwrap{max-height:50vh}header{flex-wrap:wrap}}
-</style><style>:root{--bg:#171b22;--panel:#232a33;--line:#394350;--text:#e0e5ec;--muted:#a1adbc;--green:#92c8b2;--amber:#e0bd83}.side{background:#1e242d}.note{background:#242d39}.toolbar,.tabs,.formula{background:#202730}th,td:first-child,th:first-child{background:#29323e}td.system{background:#202933;color:#b2c2d2}td.control{background:#343028}button{background:#2c3746;border-color:#4a5d73}button:hover{background:#394a5e}.gridwrap{max-height:65vh}.stat b{font-size:20px}.side p{line-height:1.5}.pass{color:#92c8b2}.fail{color:#e0bd83}#report{white-space:pre-wrap;font:12px/1.5 monospace}.note code{color:#e0bd83}td.cell{min-width:106px;max-width:180px}header small{letter-spacing:.5px}</style><style>#lesson{padding:20px;line-height:1.6;border-left:4px solid var(--green)}#lesson h2{margin:0 0 8px;font-size:18px}#lesson button{margin:8px 8px 0 0}#lesson code{color:var(--amber)}body.training .stats,body.training .side,body.training .toolbar,body.training #objective,body.training .tabs,body.training #pause,body.training #step,body.training #export,body.training #save{display:none}body.training .layout{grid-template-columns:1fr}body.training .gridwrap{min-height:0}body.training td.focuscell{outline:2px solid var(--amber);outline-offset:-2px}body.training .formula{position:sticky;top:0;z-index:3}#lesson:empty{display:none}</style></head><body><header><div><h1>Infinite Workbook <small>@@VERSION@@</small></h1><small>MERIDIAN BUSINESS SERVICES / OPERATIONS PORTAL</small></div><div><span id="presence" class="badge"></span> <button id="pause">Run</button> <button id="step">Next shift</button> <button id="save">Save</button> <button id="export">Export</button> <button type="button" id="exitReplay" hidden>Return to workbook</button> <button type="button" onclick="document.getElementById('about').showModal()">About</button></div></header><div class="stats" id="stats"></div><div class="layout"><main class="work"><div class="note" id="lesson"></div><div class="note" id="objective"></div><div class="toolbar"><button id="hire">Hire analyst</button><button id="fire">Release analyst</button><button id="hint">Show formula hint</button><button id="speed">Speed: 3s / shift</button></div><div class="formula"><span id="address">C2</span><span aria-hidden="true">ƒx</span><span id="cellType"></span><input id="edit" autocomplete="off" spellcheck="false" aria-label="Cell formula"><button id="apply">Apply</button></div><div class="gridwrap"><table id="grid" aria-label="Workbook cells"></table></div><div class="tabs" id="tabs"></div><footer id="status" role="status">Select a cell to inspect it. Use the formula bar to edit an input.</footer></main><aside class="side"><h2>Performance review</h2><div id="upgrades"></div><h2>Last shift</h2><div id="report"></div><h2>Function reference</h2><div id="help"></div><h2>Activity</h2><div class="log" id="log"></div><h2>Workbook tools</h2><button id="import">Import save</button> <button id="reset">New workbook</button> <button id="recover" hidden>Request recovery budget</button><input type="file" id="file" accept=".json" hidden></aside></div><dialog id="about" aria-labelledby="about-title" style="max-width:min(680px,90vw);max-height:85vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:20px"><h2 id="about-title">About Infinite Workbook</h2><p>Version @@VERSION@@ · Commit @@COMMIT@@ · Build date @@DATE@@</p><p>Created by vzeddie with AI-assisted development (ChatGPT). Meridian Business Services and its employees are fictional. This game contains psychological horror and simulated collaboration; no real collaborator is connected. The game runs locally in your browser and stores saves on your device. No account or telemetry is required.</p><p><a style="color:var(--green)" href="https://github.com/vzeddie/infinite-workbook">Source repository</a> · <a style="color:var(--green)" href="https://github.com/vzeddie/infinite-workbook/releases">Releases</a></p><p>The shipped game uses no third-party runtime libraries.</p><h3>Release notes</h3>@@NOTES@@<h3>License</h3><pre style="white-space:pre-wrap">@@LICENSE@@</pre><button type="button" id="replay">Replay training</button><form method="dialog"><button>Close</button></form></dialog><script>
+:root {
+  color-scheme: light;
+  --panel: #fff;
+  --line: #c2c8c5;
+  --text: #171b19;
+  --muted: #4e5a54;
+  --green: #146743;
+  --amber: #795009;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: #fff; }
+button, input, summary { font: inherit; color: inherit; }
+button { cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: 3px; padding: 4px 9px; }
+button:disabled { opacity: .5; cursor: default; }
+button:not(:disabled):hover, summary:hover { background: #e9efeb; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+[hidden] { display: none !important; }
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; background: #f1f4f2; border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+nav { display: flex; }
+nav details { position: relative; }
+nav summary { display: block; cursor: pointer; padding: 7px 10px; list-style: none; }
+nav summary::-webkit-details-marker { display: none; }
+nav details[open] > summary { background: #dfe9e2; }
+.menu { position: absolute; top: 100%; left: 0; z-index: 5; min-width: 170px; padding: 4px; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 12px #0002; }
+.menu button { display: block; width: 100%; text-align: left; border: 0; padding: 7px 9px; white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; height: calc(100dvh - 35px); }
+.work { display: flex; flex-direction: column; min-width: 0; }
+.side { background: #f8faf9; border-left: 1px solid var(--line); min-width: 0; overflow-y: auto; }
+.side h2 { margin: 0 0 7px; font-size: 14px; }
+.side h3 { margin: 14px 0 4px; font-size: 13px; }
+.note, .reports { padding: 14px; }
+.note { border-bottom: 1px solid var(--line); }
+.note:empty { display: none; }
+.note small { display: block; margin-bottom: 5px; color: var(--muted); }
+#lesson button { margin-top: 10px; }
+body.replaying #save, body.replaying #import, body.replaying #export, body.replaying #reset { display: none; }
+body.training #objective, body.training .reports, body.training .operations-only { display: none; }
+body:not(.training).hide-reports .side { display: none; }
+body:not(.training).hide-reports .layout { grid-template-columns: minmax(0, 1fr); }
+
+.formula, .tabs, .status-bar { display: flex; align-items: center; gap: 6px; background: #f4f6f5; padding: 5px 9px; }
+.formula { border-bottom: 1px solid var(--line); }
+.formula input { flex: 1; min-width: 40px; background: #fff; border: 1px solid #a6b1ab; border-radius: 2px; padding: 4px 6px; font-family: ui-monospace, monospace; }
+#address { min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+#cellType { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.gridwrap { flex: 1; overflow: auto; min-height: 0; background: #fff; }
+table { border-collapse: separate; border-spacing: 0; width: max-content; }
+th, td { height: 29px; padding: 2px 6px; white-space: nowrap; border-right: 1px solid #000; border-bottom: 1px solid #000; }
+th { background: #e8edea; font-size: 12px; font-weight: 500; position: sticky; top: 0; z-index: 2; }
+th:first-child, td:first-child { position: sticky; left: 0; min-width: 37px; text-align: center; background: #e8edea; z-index: 1; }
+th:first-child { z-index: 3; }
+td.cell { min-width: 108px; position: relative; cursor: cell; }
+td.system { background: #f4f6f5; }
+td.control { background: #fff9e5; }
+td.selected { outline: 2px solid var(--green); outline-offset: -2px; }
+td.focuscell:not(.selected) { box-shadow: inset 0 0 0 2px #9d6a10; }
+.tabs { overflow: auto; border-block: 1px solid var(--line); padding-block: 3px 0; }
+.tabs button { white-space: nowrap; border-radius: 3px 3px 0 0; border-bottom: 2px solid transparent; }
+.tabs button.active { border-bottom-color: var(--green); color: var(--green); font-weight: 600; }
+.status-bar { flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+#status { flex: 1 1 110px; }
+#presence { color: #584266; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.stat b { display: block; font-variant-numeric: tabular-nums; }
+.upgrade p { margin: 3px 0 6px; }
+.upgrade button { margin-top: 6px; }
+.pass { color: var(--green); }
+.fail { color: var(--amber); }
+#plan, #report, #help, .log { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.log { max-height: 135px; overflow: auto; }
+@media (max-width: 760px) {
+  header h1 { display: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .work { min-height: 0; }
+  .side { border-left: 0; border-top: 1px solid var(--line); }
+  .gridwrap { flex: initial; max-height: 45vh; }
+  body.training .gridwrap { max-height: 180px; }
+  nav details:last-child .menu { right: 0; left: auto; }
+}
+.company-only { display: none; }
+.company .company-only { display: initial; }
+.company .prototype-only { display: none; }
+#dayClock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.company #dayClock { display: inline-flex; align-items: center; gap: 6px; }
+#dayProgress { width: 80px; accent-color: var(--green); }
+#inbox { position: fixed; inset: auto; margin: 0; z-index: 10; width: 420px; height: 350px;
+  max-width: 100vw; max-height: 100dvh; padding: 0; overflow: hidden; background: var(--panel);
+  color: var(--text); border: 1px solid #84928a; box-shadow: 0 5px 24px #0003; }
+#inbox[open] { display: flex; flex-direction: column; }
+.inbox-titlebar { display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 3px 6px; border-bottom: 1px solid var(--line); background: #edf2ef; }
+#inboxMove { flex: 1; text-align: left; cursor: move; touch-action: none; border: 0; background: transparent; }
+.inbox-content { flex: 1; min-height: 0; padding: 10px; overflow: auto; }
+#inboxResize { align-self: flex-end; cursor: nwse-resize; touch-action: none; border: 0; }
+#messageList { max-height: 175px; overflow: auto; display: grid; gap: 2px; }
+#messageList button { text-align: left; }
+#messageList button[aria-pressed="true"] { background: #e9efeb; }
+#messageBody { white-space: pre-wrap; }
+</style>
+<!-- Edition styles -->
+</head>
+<body>
+<header>
+  <nav aria-label="Workbook commands">
+    <details><summary>File</summary><div class="menu">
+      <button id="save">Save</button>
+      <button id="import">Import save</button>
+      <button id="export">Export</button>
+      <button id="reset">New workbook</button>
+      <button id="openAbout">About</button>
+    </div></details>
+    <details><summary>Edit</summary><div class="menu">
+      <button id="editCell">Edit cell</button>
+      <button id="clearCell">Clear cell</button>
+    </div></details>
+    <details><summary>View</summary><div class="menu">
+      <button id="toggleReports" class="operations-only">Hide shift panel</button>
+      <button id="hint" class="prototype-only">Show formula hint</button>
+    </div></details>
+    <details><summary>Settings</summary><div class="menu">
+      <button id="speed" class="prototype-only operations-only">Speed: 3s / shift</button>
+      <button id="hire" class="operations-only">Hire analyst</button>
+      <button id="fire" class="prototype-only operations-only">Release analyst</button>
+      <button id="replayMenu" class="prototype-only">Replay training</button>
+    </div></details>
+  </nav>
+  <h1>Infinite Workbook</h1>
+</header>
+<div class="layout">
+  <main class="work">
+    <div class="formula">
+      <span id="address">C2</span>
+      <span aria-hidden="true">ƒx</span>
+      <input id="edit" autocomplete="off" spellcheck="false" aria-label="Cell formula">
+      <button id="apply">Apply</button>
+      <span id="cellType"></span>
+    </div>
+    <div class="gridwrap"><table id="grid" aria-label="Workbook cells"></table></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="status-bar">
+      <span id="dayClock" class="company-only"><span id="dayLabel"></span><span id="clockStart" aria-hidden="true">☀</span><progress id="dayProgress" aria-label="Workday progress" value="0" max="12000"></progress><span id="clockEnd" aria-hidden="true">◒</span></span>
+      <footer id="status" role="status">Select a cell to inspect it.</footer>
+      <span id="presence" class="prototype-only"></span>
+      <button id="pause" class="operations-only">Run</button>
+      <button id="step" class="operations-only">Next shift</button>
+      <button id="email" class="company-only" type="button" aria-controls="inbox" aria-expanded="false">Emails</button>
+      <button id="exitReplay" hidden>Return to workbook</button>
+    </div>
+  </main>
+  <aside class="side">
+    <div class="note" id="lesson"></div>
+    <div class="note" id="objective"></div>
+    <div class="reports">
+      <div class="stats" id="stats"></div>
+      <h2>Shift plan</h2>
+      <div id="plan"></div>
+      <h3>Last shift</h3><div id="report"></div>
+      <h3 class="prototype-only">Promotion review</h3><div id="upgrades" class="prototype-only"></div>
+      <h3>Function reference</h3><div id="help"></div>
+      <h3 class="prototype-only">Activity</h3><div class="log prototype-only" id="log"></div>
+      <button id="recover" hidden class="prototype-only">Request recovery budget</button>
+    </div>
+  </aside>
+</div>
+<dialog id="inbox" aria-labelledby="inbox-title">
+  <div class="inbox-titlebar">
+    <button id="inboxMove" type="button" aria-label="Move email window" title="Drag or use arrow keys"><span id="inbox-title">Emails</span></button>
+    <form method="dialog"><button>Close</button></form>
+  </div>
+  <div class="inbox-content">
+    <div id="messageList"></div>
+    <h3 id="messageTitle"></h3><p id="messageFrom"></p><p id="messageBody"></p>
+  </div>
+  <button id="inboxResize" type="button" aria-label="Resize email window" title="Drag or use arrow keys">◢</button>
+</dialog>
+<script src="company.js"></script>
+<!-- Edition script -->
+<input type="file" id="file" accept=".json" hidden>
+<dialog id="about" aria-labelledby="about-title" style="max-width:min(680px,90vw);max-height:85vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:20px"><h2 id="about-title">About Infinite Workbook</h2><p>Version @@VERSION@@ · Commit @@COMMIT@@ · Build date @@DATE@@</p><p>Created by vzeddie with AI-assisted development (ChatGPT). The companies, employees, and emails depicted in the game are fictional. The game runs locally in your browser and stores saves on your device. No account or telemetry is required.</p><p><a style="color:var(--green)" href="https://github.com/vzeddie/infinite-workbook">Source repository</a> · <a style="color:var(--green)" href="https://github.com/vzeddie/infinite-workbook/releases">Releases</a></p><p>The shipped game uses no third-party runtime libraries.</p><details><summary>Release notes</summary>@@NOTES@@</details><p><a href="@@EDITIONURL@@">@@EDITIONLINK@@</a></p><h3>License</h3><pre style="white-space:pre-wrap">@@LICENSE@@</pre><details><summary>Content note</summary><p>Contains unsettling fictional material.</p></details><button type="button" id="replay" class="prototype-only">Replay training</button><form method="dialog"><button>Close</button></form></dialog><script>
 'use strict';
+const companyMode = typeof Company !== 'undefined' && typeof location !== 'undefined' &&
+  !new URLSearchParams(location.search).has('prototype');
+const storyExtension = typeof ExlStory === 'undefined' ? null : ExlStory;
+let companyTables;
 const BUILD = { version: '@@VERSION@@', commit: '@@COMMIT@@' };
 const $=id=>document.getElementById(id);const KEY='infinite-workbook-v03';const base=()=>({version:3,tutorial:0,cash:250,staff:3,ticks:0,unlocks:['sum'],cells:{Operations:{E2:'0',E3:'0',E4:'0',E5:'0'}},logs:['Welcome to Meridian. Your probationary review is pending.'],history:[],story:0,paused:true,stamp:Date.now(),speed:3000,carry:[0,0,0],last:null,level:0,seed:731,showHint:false});function isWorkbook(x) {
   return x?.version === 3 && x.cells && Array.isArray(x.history) && Array.isArray(x.logs)
@@ -29,8 +214,8 @@ try {
 } catch {
   // The workbook can still run when the browser blocks storage.
 }
-let sheet='Operations',selected='E2',editing=false;const has=x=>s.unlocks.includes(x);const funcs={SUM:'sum',MIN:'sum',MAX:'sum',IF:'logic',AND:'logic',OR:'logic',FLOOR:'logic',VLOOKUP:'lookup',SUMIF:'lookup',COUNTIF:'lookup',INDEX:'advanced',MATCH:'advanced',AVERAGE:'advanced',ROUND:'advanced'};const fmt=n=>Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString('en-US'):'—';function log(t){s.logs.push('['+s.ticks+'] '+t);if(s.logs.length>80)s.logs.shift()}const names=['Accounts','Compliance','Client support'];const levels=[{name:'Probation',n:1,staff:3,window:4,score:0.95,profit:12,unlock:'logic'},{name:'Team lead',n:2,staff:5,window:6,score:.92,profit:15,unlock:'market'},{name:'Operations manager',n:3,staff:7,window:8,score:.91,profit:18,unlock:'lookup'},{name:'Regional director',n:3,staff:8,window:10,score:.94,profit:24,unlock:'advanced'},{name:'Executive review',n:3,staff:9,window:12,score:.95,profit:26,unlock:'expand'},{name:'Executive operations',n:3,staff:10,window:12,score:.95,profit:30,unlock:null}];const L=()=>levels[s.level];function rand(i){let v=Math.sin((s.ticks+1)*127.1+(i+1)*311.7+s.seed)*43758.5453;return v-Math.floor(v)}function scenario(){let d=[],rate=[],pay=[],risk=[];for(let i=0;i<3;i++){let active=i<L().n;d.push(active?Math.floor((s.level===0?4:2+i%2)+rand(i)* (s.level===0?6:6+i*2)):0);rate.push(s.level<2?2:1+Math.floor(rand(i+3)*3));pay.push(22+i*5+(s.level>=3?Math.floor(rand(i+7)*10):0));risk.push(s.level>=1&&active&&rand(i+11)>.55?1:0)}return {d,rate,pay,risk,budget:Math.max(0,s.staff*6-(s.level>=2?Math.floor(rand(18)*3):0))}}function sheets(){return ['Operations',...(has('market')?['Contracts','Ledger']:[]),...(has('lookup')?['Audit']:[]),...(has('expand')?['Analysis','Planning']:[]),...(s.story>=3?['Archive']:[])]}let practiceDemand;
-function defs(sh){if(sh==='Training')return {A1:'Work queue',B1:'Incoming',C1:'Your plan',D1:'Capacity',A2:'Client requests',B2:practiceDemand??(s.tutorial===3?11:s.tutorial===4?4:6),D2:8};let q=scenario(),o={};if(sh==='Operations'){o={A1:'Department',B1:'New cases',C1:'Hours / case',D1:'Review hrs / case',E1:'Cases to process',F1:'Available cases',G1:'Contract $ / case',A5:'Quality review',D5:'Hours to allocate →',A6:'Shift capacity',D6:'Available hours',A7:'Available staff',B7:s.staff,D7:q.budget,A8:'Cash',B8:s.cash,A9:'Shift',B9:s.ticks+1,A10:'Review allocation →',D10:'Hours',A11:'Payroll / analyst',B11:9,A12:'SLA penalty / case',B12:8};for(let i=0;i<3;i++){let r=i+2;o['A'+r]=names[i];o['B'+r]=q.d[i];o['C'+r]=q.rate[i];o['D'+r]=q.risk[i];o['F'+r]=q.d[i]+s.carry[i];o['G'+r]=q.pay[i]}return o}if(sh==='Contracts'){o={A1:'Service',B1:'Rate',C1:'Review hrs',D1:'Hours / case'};for(let i=0;i<3;i++){o['A'+(i+2)]=names[i];o['B'+(i+2)]=q.pay[i];o['C'+(i+2)]=q.risk[i];o['D'+(i+2)]=q.rate[i]}return o}if(sh==='Ledger'){o={A1:'Shift',B1:'Revenue',C1:'Payroll',D1:'Penalties',E1:'Net',F1:'SLA',G1:'Quality',H1:'Variance'};s.history.slice(-12).reverse().forEach((h,i)=>{[h.tick,h.revenue,h.payroll,h.penalty,h.profit,h.sla,h.quality,h.variance].forEach((v,j)=>o[colname(j+1)+(i+2)]=v)});return o}if(sh==='Audit'){o={A1:'Reconciliation',A2:'Reported cash',B2:s.cash,A3:'Expected cash',B3:s.cash+(s.last?.variance||0),A4:'Unmatched cost',B4:s.last?.variance||0,A6:'Reviewer',B6:s.story>=2?'[unassigned]':'Internal controls'};return o}if(sh==='Archive')return {A1:'MERIDIAN / RETENTION COPY',A3:'Prior operator',B3:'[redacted]',A5:'Reason for transfer',B5:'No response',A7:'Please do not acknowledge the second reviewer.',A9:'Your predecessor also balanced the ledger.'};return {}}function practiceMatches(examples) {
+let sheet='Operations',selected='E2',editing=false;const has=x=>s.unlocks.includes(x);const funcs={SUM:'sum',MIN:'sum',MAX:'sum',IF:'logic',AND:'logic',OR:'logic',FLOOR:'logic',VLOOKUP:'lookup',SUMIF:'lookup',COUNTIF:'lookup',INDEX:'advanced',MATCH:'advanced',AVERAGE:'advanced',ROUND:'advanced'};const fmt=n=>Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString('en-US'):'—';function log(t){s.logs.push('['+s.ticks+'] '+t);if(s.logs.length>80)s.logs.shift()}const names=['Accounts','Compliance','Client support'];const levels=[{name:'Probation',n:1,staff:3,window:4,score:0.95,profit:12,unlock:'logic'},{name:'Team lead',n:2,staff:5,window:6,score:.92,profit:15,unlock:'market'},{name:'Operations manager',n:3,staff:7,window:8,score:.91,profit:18,unlock:'lookup'},{name:'Regional director',n:3,staff:8,window:10,score:.94,profit:24,unlock:'advanced'},{name:'Executive review',n:3,staff:9,window:12,score:.95,profit:26,unlock:'expand'},{name:'Executive operations',n:3,staff:10,window:12,score:.95,profit:30,unlock:null}];const L=()=>levels[s.level];function rand(i){let v=Math.sin((s.ticks+1)*127.1+(i+1)*311.7+s.seed)*43758.5453;return v-Math.floor(v)}function scenario(){let d=[],rate=[],pay=[],risk=[];for(let i=0;i<3;i++){let active=i<L().n;d.push(active?Math.floor((s.level===0?4:2+i%2)+rand(i)* (s.level===0?6:6+i*2)):0);rate.push(s.level<2?2:1+Math.floor(rand(i+3)*3));pay.push(22+i*5+(s.level>=3?Math.floor(rand(i+7)*10):0));risk.push(s.level>=1&&active&&rand(i+11)>.55?1:0)}return {d,rate,pay,risk,budget:Math.max(0,s.staff*6-(s.level>=2?Math.floor(rand(18)*3):0))}}function sheets(){if(companyMode)return Company.sheets;return ['Operations',...(has('market')?['Contracts','Ledger']:[]),...(has('lookup')?['Audit']:[]),...(has('expand')?['Analysis','Planning']:[]),...(storyExtension?.legacy.sheets(s) ?? [])]}let practiceDemand;
+function defs(sh){if(companyMode)return companyTables[sh];if(sh==='Training')return {A1:'Work queue',B1:'Incoming',C1:'Your plan',D1:'Capacity',A2:'Client requests',B2:practiceDemand??(s.tutorial===3?11:s.tutorial===4?4:6),D2:8};let q=scenario(),o={};if(sh==='Operations'){o={A1:'Department',B1:'New cases',C1:'Hours / case',D1:'Review hrs / case',E1:'Cases to process',F1:'Available cases',G1:'Contract $ / case',A5:'Quality review',D5:'Hours to allocate →',A6:'Shift capacity',D6:'Available hours',A7:'Available staff',B7:s.staff,D7:q.budget,A8:'Cash',B8:s.cash,A9:'Shift',B9:s.ticks+1,A10:'Review allocation →',D10:'Hours',A11:'Payroll / analyst',B11:9,A12:'SLA penalty / case',B12:8};for(let i=0;i<3;i++){let r=i+2;o['A'+r]=names[i];o['B'+r]=q.d[i];o['C'+r]=q.rate[i];o['D'+r]=q.risk[i];o['F'+r]=q.d[i]+s.carry[i];o['G'+r]=q.pay[i]}return o}if(sh==='Contracts'){o={A1:'Service',B1:'Rate',C1:'Review hrs',D1:'Hours / case'};for(let i=0;i<3;i++){o['A'+(i+2)]=names[i];o['B'+(i+2)]=q.pay[i];o['C'+(i+2)]=q.risk[i];o['D'+(i+2)]=q.rate[i]}return o}if(sh==='Ledger'){o={A1:'Shift',B1:'Revenue',C1:'Payroll',D1:'Penalties',E1:'Net',F1:'SLA',G1:'Quality',H1:'Variance'};s.history.slice(-12).reverse().forEach((h,i)=>{[h.tick,h.revenue,h.payroll,h.penalty,h.profit,h.sla,h.quality,h.variance].forEach((v,j)=>o[colname(j+1)+(i+2)]=v)});return o}if(sh==='Audit'){o={A1:'Reconciliation',A2:'Reported cash',B2:s.cash,A3:'Expected cash',B3:s.cash+(s.last?.variance||0),A4:'Unmatched cost',B4:s.last?.variance||0,A6:'Reviewer',B6:storyExtension?.legacy.reviewer(s) ?? 'Internal controls'};return o}return storyExtension?.legacy.cells(sh) ?? {}}function practiceMatches(examples) {
   try {
     return examples.every(([incoming, expected]) => {
       practiceDemand = incoming;
@@ -88,17 +273,89 @@ const lessons = [
     next: 'Start probation',
   },
 ];
-function training(){return s.tutorial<8}function tutorialUI(){document.body.classList.toggle('training',training());if(!training()){$('lesson').innerHTML=s.level===1?'<b>New assignment: Compliance</b><br>Some cases require an extra quality review. Use E3 to assign Compliance work and E5 to reserve review hours. Open Show formula hint for an example. Stay paused while editing.':s.level===2?'<b>New assignment: Client support</b><br>A third department now shares your staff hours. Workloads and hours per case change each shift. Use the formula hints to divide capacity safely.':'';return}let l=lessons[s.tutorial];let result=s.tutorial===7&&s.last?' Your team completed '+s.last.done[0]+' requests.':'';$('lesson').innerHTML='<small>NEW EMPLOYEE TRAINING · '+(s.tutorial+1)+' / 8</small><h2>'+l.title+'</h2>'+l.body+result+'<br><button id="lessonNext" '+(l.test&&!l.test()?'disabled':'')+'>'+(l.next||'Check and continue')+'</button>';$('lessonNext').onclick=()=>{if(l.test&&!l.test())return;if(s.tutorial===6)tick();s.tutorial++;if(replay&&!training()){exitTrainingReplay();return}sheet=s.tutorial<5?'Training':'Operations';selected=s.tutorial<5?'C2':'E2';editing=false;render();save()};}
-function control(sh,a){return (sh==='Training'&&a==='C2')||sh==='Operations'&&['E2','E3','E4','E5'].includes(a)}function raw(sh,a){if(control(sh,a))return s.cells[sh]?.[a]??'0';return Object.hasOwn(defs(sh),a)?defs(sh)[a]:s.cells[sh]?.[a]??''}
+function training(){return !companyMode&& s.tutorial<8}function tutorialUI(){document.body.classList.toggle('training',training());if(!training()){$('lesson').innerHTML=s.level===1?'<b>New assignment: Compliance</b><br>Some cases require an extra quality review. Use E3 to assign Compliance work and E5 to reserve review hours. Use View → Show formula hint for an example. Settings → Hire analyst adds up to 6 staff hours for $45 upfront and $9 each shift.':s.level===2?'<b>New assignment: Client support</b><br>A third department now shares your staff hours. Workloads and hours per case change each shift. Use View → Show formula hint to divide capacity safely.':'';return}let l=lessons[s.tutorial];let result=s.tutorial===7&&s.last?' Your team completed '+s.last.done[0]+' requests.':'';$('lesson').innerHTML='<small>NEW EMPLOYEE TRAINING · '+(s.tutorial+1)+' / 8</small><h2>'+l.title+'</h2>'+l.body+result+'<br><button id="lessonNext" '+(l.test&&!l.test()?'disabled':'')+'>'+(l.next||'Check and continue')+'</button>';$('lessonNext').onclick=()=>{if(l.test&&!l.test())return;if(s.tutorial===6)tick();s.tutorial++;if(replay&&!training()){exitTrainingReplay();return}sheet=s.tutorial<5?'Training':'Operations';selected=s.tutorial<5?'C2':'E2';editing=false;render();save()};}
+function control(sh,a){if(companyMode)return !storyView?.active()&&sh==='Employees'&&/^[CD][2-4]$/.test(a)&&Number(a[1])<=s.staff+1;return (sh==='Training'&&a==='C2')||sh==='Operations'&&['E2','E3','E4','E5'].includes(a)}function raw(sh,a){if(companyMode&&storyView?.active())return companyTables[sh][a]??'';if(control(sh,a))return s.cells[sh]?.[a]??'0';return Object.hasOwn(defs(sh),a)?defs(sh)[a]:s.cells[sh]?.[a]??''}
 function colnum(c){return [...c].reduce((n,x)=>n*26+x.charCodeAt(0)-64,0)}function colname(n){let a='';while(n){n--;a=String.fromCharCode(65+n%26)+a;n=Math.floor(n/26)}return a}function address(name) {
   const match = /^([A-Z]+)([1-9]\d*)$/i.exec(name);
   if (!match) throw Error('#NAME?');
+  if (companyMode && (match[1].length !== 1 || Number(match[2]) > 100)) throw Error('#REF!');
   if (colnum(match[1].toUpperCase()) > 16384 || Number(match[2]) > 1048576) throw Error('#REF!');
   return name.toUpperCase();
 }
 function tokenize(str){let r=/\s*(?:(\d+(?:\.\d*)?|\.\d+)|("(?:[^"]|"")*")|([A-Za-z_$][A-Za-z0-9_$.]*)|(<=|>=|<>|[+\-*/^&=<>(),:!]))/gy,out=[],i=0;while(i<str.length){if(!str.slice(i).trim())break;r.lastIndex=i;let m=r.exec(str);if(!m)throw Error('#PARSE!');out.push(m[1]?{t:'num',v:+m[1]}:m[2]?{t:'str',v:m[2].slice(1,-1).replace(/""/g,'"')}:m[3]?{t:'id',v:m[3].replace(/\$/g,'') }:{t:m[4],v:m[4]});i=r.lastIndex}return out}function parse(str){let ts=tokenize(str),i=0;const peek=()=>ts[i]?.t;function take(t){let x=ts[i++];if(!x||t&&x.t!==t)throw Error('#PARSE!');return x}function atom(){let t=take();if(t.t==='num'||t.t==='str')return ['lit',t.v];if(t.t==='('){let a=expr(0);take(')');return a}if(t.t==='-'||t.t==='+')return ['un',t.t,atom()];if(t.t!=='id')throw Error('#PARSE!');let name=t.v,up=name.toUpperCase();if(peek()==='('){take();let args=[];if(peek()!==')'){do{args.push(expr(0));if(peek()!==',')break;take()}while(true)}take(')');return ['fn',up,args]}if(up==='TRUE'||up==='FALSE')return ['lit',up==='TRUE'];let sh=null;if(peek()==='!'){take();sh=name;name=take('id').v}let a=address(name);if(peek()===':'){take();return ['range',sh,a,address(take('id').v)]}return ['ref',sh,a]}let prec={'=':1,'<>':1,'<':1,'>':1,'<=':1,'>=':1,'&':2,'+':3,'-':3,'*':4,'/':4,'^':5};function expr(p){let a=atom();while((prec[peek()]||0)>p){let op=take().t;a=['op',op,a,expr(prec[op]-(op==='^'?1:0))]}return a}let a=expr(0);if(i!==ts.length)throw Error('#PARSE!');return a}const num=x=>{if(x===''||x==null)return 0;let n=Number(x);if(!Number.isFinite(n))throw Error('#VALUE!');return n};const flat=a=>a.flat(Infinity);function calc(sh,a,stack=new Set()){let k=sh+'!'+a;if(stack.has(k))throw Error('#CYCLE!');if(stack.size>100)throw Error('#DEPTH!');let v=raw(sh,a);if(typeof v!=='string'||!v.startsWith('='))return v!==''&&!isNaN(Number(v))?Number(v):v;stack.add(k);try{return evaluate(parse(v.slice(1)),sh,stack)}finally{stack.delete(k)}}function evaluate(n,sh,stack){let [t,a,b,c]=n;const ev=x=>evaluate(x,sh,stack);if(t==='lit')return a;if(t==='ref'||t==='range'){let target=a?[...sheets(),...(training()?['Training']:[])].find(x=>x.toLowerCase()===a.toLowerCase()):sh;if(!target||a&&target!==sh&&!has('market'))throw Error('#LOCKED!');if(t==='ref')return calc(target,b,stack);let m=b.match(/^([A-Z]+)(\d+)$/),z=c.match(/^([A-Z]+)(\d+)$/);if(!m||!z)throw Error('#REF!');let rows=[];let width=colnum(z[1])-colnum(m[1])+1,height=+z[2]-+m[2]+1;if(width<1||height<1||width*height>2000)throw Error('#REF!');for(let r=+m[2];r<=+z[2];r++){let row=[];for(let q=colnum(m[1]);q<=colnum(z[1]);q++)row.push(calc(target,colname(q)+r,stack));rows.push(row)}return rows}if(t==='un')return (a==='-'?-1:1)*num(ev(b));if(t==='op'){let x=ev(b),y=ev(c);switch(a){case '&':return String(x)+String(y);case '=':return x===y;case '<>':return x!==y;case '<':return x<y;case '>':return x>y;case '<=':return x<=y;case '>=':return x>=y;case '+':return num(x)+num(y);case '-':return num(x)-num(y);case '*':return num(x)*num(y);case '/':if(!num(y))throw Error('#DIV/0!');return num(x)/num(y);case '^':return num(x)**num(y)}}if(t==='fn'){if(!funcs[a])throw Error('#NAME?');if(!has(funcs[a]))throw Error('#LOCKED!');if(a==='IF')return ev(b[0])?ev(b[1]):b[2]?ev(b[2]):false;let v=b.map(ev),f=flat(v),ns=()=>f.filter(x=>x!=='').map(num);switch(a){case 'SUM':return ns().reduce((x,y)=>x+y,0);case 'MIN':return Math.min(...ns());case 'MAX':return Math.max(...ns());case 'AND':return f.every(Boolean);case 'OR':return f.some(Boolean);case 'FLOOR':return Math.floor(num(v[0])/num(v[1]??1))*num(v[1]??1);case 'ROUND':{let p=10**num(v[1]??0);return Math.round(num(v[0])*p)/p}case 'AVERAGE':return ns().reduce((x,y)=>x+y,0)/ns().length;case 'VLOOKUP':{let rows=v[1];if(!Array.isArray(rows))throw Error('#VALUE!');let row=rows.find(r=>String(r[0]).toLowerCase()===String(v[0]).toLowerCase());if(!row&&v[3]!==false&&v[3]!==0)row=rows.filter(r=>r[0]<=v[0]).at(-1);if(!row)throw Error('#N/A');return row[num(v[2])-1]??(()=>{throw Error('#REF!')})()}case 'INDEX':return v[0]?.[num(v[1])-1]?.[num(v[2]??1)-1]??(()=>{throw Error('#REF!')})();case 'MATCH':{let arr=flat([v[1]]),i=arr.findIndex(x=>x===v[0]);if(i<0)throw Error('#N/A');return i+1}case 'COUNTIF':case 'SUMIF':{let arr=flat([v[0]]),vals=flat([v[2]??v[0]]),crit=v[1];let test=x=>{let m=String(crit).match(/^(<=|>=|<>|<|>|=)(.*)$/);if(!m)return String(x).toLowerCase()===String(crit).toLowerCase();let y=isNaN(+m[2])?m[2]:+m[2];return {'<':()=>x<y,'>':()=>x>y,'<=':()=>x<=y,'>=':()=>x>=y,'=':()=>x==y,'<>':()=>x!=y}[m[1]]()};return arr.reduce((total,x,i)=>total+(test(x)?a==='COUNTIF'?1:num(vals[i]??0):0),0)}}}throw Error('#VALUE!')}
 
-function value(sh,a){try{let v=calc(sh,a);return typeof v==='number'&&!Number.isFinite(v)?'#NUM!':v}catch(e){return e.message.startsWith('#')?e.message:'#ERROR!'}}function amount(sh,a){let v=value(sh,a);return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1e6,Math.floor(v))):0}function tick(){let q=scenario(),requests=[2,3,4].map(r=>amount('Operations','E'+r)),review=amount('Operations','E5'),budget=q.budget,requested=requests.reduce((n,v,i)=>n+v*q.rate[i],0)+review;let overload=requested>budget;let remaining=budget,done=[],rev=0,required=0,missed=0,total=0;for(let i=0;i<3;i++){let available=q.d[i]+s.carry[i];let n=Math.min(available,requests[i],Math.floor(remaining/q.rate[i]));remaining-=n*q.rate[i];done.push(n);rev+=n*q.pay[i];required+=n*q.risk[i];let overdue=Math.max(0,s.carry[i]-n);missed+=overdue;total+=available;s.carry[i]=Math.max(0,available-n-overdue)}let reviewed=Math.min(review,remaining,required),quality=required?reviewed/required:1;let payroll=s.staff*9,penalty=missed*8+(required-reviewed)*16+(overload?12:0);let variance=s.story>=2&&s.ticks%7===0?7:0;let profit=rev-payroll-penalty-variance;if(training())profit=Math.max(0,profit);s.cash+=profit;s.ticks++;let sla=total?done.reduce((a,b)=>a+b,0)/total:1;let h={tick:s.ticks,done,requested,budget,reviewed,required,revenue:rev,payroll,penalty,profit,sla,quality,overload,variance,level:s.level};s.last=h;s.history.push(h);if(s.history.length>100)s.history.shift();if(s.cash<0){s.paused=true;log('Treasury warning: cash below zero. Release staff or revise allocations.')}if(s.story===1&&s.ticks%5===0){s.story=2;log('Anonymous reviewer: Your figures are not the only figures.');s.cells.Ledger??={};s.cells.Ledger.J6='=1+1'}if(s.story===2&&has('advanced')){s.story=3;log('Retention copy recovered. Access owner unknown.')}}function review(){let l=L(),h=s.history.filter(x=>x.level===s.level).slice(-l.window),avg=k=>h.length?h.reduce((a,b)=>a+b[k],0)/h.length:0;return {count:h.length,sla:avg('sla'),profit:avg('profit'),quality:avg('quality'),over:h.filter(x=>x.overload).length,ok:h.length>=l.window&&avg('sla')>=l.score&&avg('profit')>=l.profit&&avg('quality')>=.99&&!h.some(x=>x.overload)}}function save(){if(replay)return true;s.build=BUILD;s.stamp=Date.now();try{localStorage.setItem(saveKey,JSON.stringify(s));return true}catch{return false}}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderGrid(){let hadFocus=$('grid').contains(document.activeElement);let cols=sheet==='Training'?4:training()?7:has('expand')?16:10,rows=sheet==='Training'?3:training()?7:has('expand')?30:14;let d=defs(sheet),html='<tr><th></th>'+Array.from({length:cols},(_,i)=>'<th>'+colname(i+1)+'</th>').join('')+'</tr>';for(let r=1;r<=rows;r++){html+='<tr><td>'+r+'</td>';for(let i=1;i<=cols;i++){let a=colname(i)+r,v=value(sheet,a),cl='cell'+(Object.hasOwn(d,a)&&!control(sheet,a)?' system':'')+(control(sheet,a)?' control':'')+(a===selected?' selected':'')+(training()&&lessons[s.tutorial].target===a?' focuscell':'')+(s.story>0&&s.story<3&&sheet==='Ledger'&&a===['J6','I6','J7','I7'][s.ticks%4]?' visitor':'');let kind=cellKind(sheet,a),display=typeof v==='number'?fmt(v):v;html+='<td class="'+cl+'" data-a="'+a+'" tabindex="'+(a===selected?0:-1)+'" aria-label="'+a+', '+kind+', '+esc(display)+'">'+esc(display)+'</td>'}html+='</tr>'}$('grid').innerHTML=html;if(hadFocus)focusCell()}function syncEdit(){let a=raw(sheet,selected);$('address').textContent=selected;$('cellType').textContent=cellKind(sheet,selected);$('edit').value=a;$('edit').disabled=Object.hasOwn(defs(sheet),selected)&&!control(sheet,selected);$('apply').disabled=$('edit').disabled}const hints=['E2: =MIN(F2,D7/C2) — process available cases within shift hours.','E2: =FLOOR(MIN(F2,D7/(C2+D2)),1)\nE3: =FLOOR(MIN(F3,MAX(0,D7-E2*(C2+D2))/(C3+D3)),1)\nE5: =SUM(E2*D2,E3*D3) — reserve review hours.','Add E4: =FLOOR(MIN(F4,MAX(0,D7-E2*(C2+D2)-E3*(C3+D3))/(C4+D4)),1)\nE5: =SUM(E2*D2,E3*D3,E4*D4)\nUse Contracts to examine changing requirements.','Use VLOOKUP(A2,Contracts!A2:D4,2,FALSE) to retrieve rates in a scratch cell. Compare revenue per hour and change department priority as needed.','Build a reconciliation formula in Audit!B5: =B3-B2. Optimize your staffing and contract mix.'];function render(){if(training())sheet=s.tutorial<5?'Training':'Operations';tutorialUI();let l=L(),q=scenario(),r=review(),h=s.last;$('stats').innerHTML=[['Treasury','$'+fmt(s.cash)],['Analysts',s.staff+' / '+l.staff],['Shift hours',q.budget],['Shift',s.ticks+1],['Role',l.name]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+esc(b)+'</b></div>').join('');$('objective').innerHTML='<b>'+esc(l.name)+'</b> · '+(s.level===0?'Process Accounts cases. E2 is your requested case count. B2 changes every shift; F2 includes backlog. Start paused, edit your formula, then run shifts.':s.level===1?'Compliance is now active. E3 controls cases; E5 allocates review hours. Unreviewed cases incur penalties.':s.level===2?'Client support is active. Contract workloads vary and available hours can fall. Coordinate three teams.':s.level===3?'Rates now fluctuate. Optimize service and margin using your contract table.':'Maintain a profitable, reliable operation. Reconcile the ledger.')+'<br><small>One shift = '+s.speed/1000+' seconds when running. Excess requested hours cause a penalty even if actual work is capped.</small>'+(s.showHint?'<div style="white-space:pre-wrap;margin-top:8px">'+esc(hints[Math.min(s.level,4)])+'</div>':'');$('recover').hidden=s.cash>=45;$('presence').textContent=s.story>0&&s.story<3?'● Anonymous reviewer':'';$('hire').disabled=s.staff>=l.staff||s.cash<45;$('fire').disabled=s.staff<=1;$('pause').textContent=s.paused?'Run':'Pause';$('speed').textContent='Speed: '+s.speed/1000+'s / shift';$('tabs').innerHTML=sheets().map(x=>'<button data-sheet="'+x+'" class="'+(x===sheet?'active':'')+'">'+x+'</button>').join('');let line=(ok,a)=>'<div class="'+(ok?'pass':'fail')+'">'+(ok?'✓ ':'○ ')+a+'</div>';$('upgrades').innerHTML='<div class="upgrade"><b>Rolling '+l.window+'-shift review</b><p>Promotion requires every threshold simultaneously.</p>'+line(r.count>=l.window,r.count+' / '+l.window+' shifts')+line(r.sla>=l.score,fmt(r.sla*100)+'% / '+l.score*100+'% service')+line(r.profit>=l.profit,'$'+fmt(r.profit)+' / $'+l.profit+' net per shift')+line(r.quality>=.99,fmt(r.quality*100)+'% / 99% quality')+line(!r.over,r.over+' overloaded shifts / 0')+(l.unlock?'<button id="promote" '+(!r.ok?'disabled':'')+'>Accept promotion</button>':'<p>Executive operations ongoing.</p>')+'</div>';$('report').textContent=h?'Cases closed: '+h.done.join(' / ')+'\nHours requested: '+h.requested+' / '+h.budget+'\nReviews: '+h.reviewed+' / '+h.required+'\nRevenue: $'+fmt(h.revenue)+'\nPayroll: $'+fmt(h.payroll)+'\nPenalties: $'+fmt(h.penalty)+'\nNet: $'+fmt(h.profit):'No completed shifts.';$('help').textContent='Amber: engine controls\nGray: live system data\nBlank: your workspace\n=F2  cell reference\n=MIN(F2,D7/C2)  bounded allocation\n'+Object.keys(funcs).filter(x=>has(funcs[x])).join(', ')+(has('market')?'\n=Contracts!B2':'')+(has('lookup')?'\n=VLOOKUP(A2,Contracts!A2:D4,2,FALSE)':'');$('log').textContent=s.logs.slice(-12).reverse().join('\n');renderGrid();if(!editing)syncEdit()}function commit(){if($('edit').disabled)return;s.cells[sheet]??={};s.cells[sheet][selected]=$('edit').value.trim();editing=false;$('status').textContent=sheet+'!'+selected+' · '+value(sheet,selected);render();save()}function cellKind(sh, cell) {
+function value(sh,a){try{let v=calc(sh,a);return typeof v==='number'&&!Number.isFinite(v)?'#NUM!':v}catch(e){return e.message.startsWith('#')?e.message:'#ERROR!'}}function amount(sh,a){let v=value(sh,a);return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1e6,Math.floor(v))):0}function shiftPlan(q) {
+  const requests = [2, 3, 4].map(row => amount('Operations', 'E' + row));
+  const reviewHours = amount('Operations', 'E5');
+  const processingHours = requests.reduce((hours, cases, i) => hours + cases * q.rate[i], 0);
+  return { requests, reviewHours, processingHours, requested: processingHours + reviewHours };
+}
+
+function tick() {
+  const q = scenario();
+  const { requests, reviewHours, requested } = shiftPlan(q);
+  const budget = q.budget;
+  const overload = requested > budget;
+  let remaining = budget, revenue = 0, required = 0, missed = 0, total = 0;
+  const done = [];
+  for (let i = 0; i < 3; i++) {
+    const available = q.d[i] + s.carry[i];
+    const closed = Math.min(available, requests[i], Math.floor(remaining / q.rate[i]));
+    remaining -= closed * q.rate[i];
+    done.push(closed);
+    revenue += closed * q.pay[i];
+    required += closed * q.risk[i];
+    const overdue = Math.max(0, s.carry[i] - closed);
+    missed += overdue;
+    total += available;
+    s.carry[i] = Math.max(0, available - closed - overdue);
+  }
+  const reviewed = Math.min(reviewHours, remaining, required);
+  const used = budget - remaining + reviewed;
+  const quality = required ? reviewed / required : 1;
+  const payroll = s.staff * 9;
+  const penalty = missed * 8 + (required - reviewed) * 16 + (overload ? 12 : 0);
+  const variance = storyExtension?.legacy.variance(s) ?? 0;
+  let profit = revenue - payroll - penalty - variance;
+  if (training()) profit = Math.max(0, profit);
+  s.cash += profit;
+  s.ticks++;
+  const closed = done.reduce((a, b) => a + b, 0);
+  const sla = total ? closed / total : 1;
+  const h = { tick: s.ticks, done, requested, budget, used, reviewed, required, revenue, payroll,
+    penalty, profit, sla, quality, overload, variance, level: s.level, missed,
+    backlog: s.carry.reduce((a, b) => a + b, 0) };
+  s.last = h;
+  s.history.push(h);
+  if (s.history.length > 100) s.history.shift();
+  if (s.cash < 0) {
+    s.paused = true;
+    log('Treasury warning: cash below zero. Release staff or revise allocations.');
+  }
+  storyExtension?.legacy.afterShift(s, has, log);
+}
+
+function shiftReport(h) {
+  if (!h) return 'No completed shifts.';
+  const result = [
+    'Cases closed: ' + h.done.slice(0, (levels[h.level]?.n ?? h.done.length)).map((n, i) => names[i] + ' ' + n).join(', '),
+    'Hours requested: ' + h.requested + ' / ' + h.budget,
+  ];
+  if (h.used != null) result.push('Hours used: ' + h.used + ' / ' + h.budget);
+  if (h.level > 0) result.push('Review hours: ' + h.reviewed + ' / ' + h.required + ' needed');
+  if (h.missed != null) result.push('Cases carried forward: ' + h.backlog + ' · Deadlines missed: ' + h.missed);
+  result.push('Revenue: $' + fmt(h.revenue) + ' · Payroll: $' + fmt(h.payroll));
+  const fees = h.missed == null ? [] : [
+    h.missed && '$' + h.missed * 8 + ' missed deadlines',
+    h.required > h.reviewed && '$' + (h.required - h.reviewed) * 16 + ' missed reviews',
+    h.overload && '$12 overload',
+  ].filter(Boolean);
+  result.push(['Penalties: $' + fmt(h.penalty), ...fees].join(' · '));
+  result.push('Net: $' + fmt(h.profit));
+  return result.join('\n');
+}
+function review(){let l=L(),h=s.history.filter(x=>x.level===s.level).slice(-l.window),avg=k=>h.length?h.reduce((a,b)=>a+b[k],0)/h.length:0;return {count:h.length,sla:avg('sla'),profit:avg('profit'),quality:avg('quality'),over:h.filter(x=>x.overload).length,ok:h.length>=l.window&&avg('sla')>=l.score&&avg('profit')>=l.profit&&avg('quality')>=.99&&!h.some(x=>x.overload)}}function save(){if(companyMode)return saveCompany();if(replay)return true;s.build=BUILD;s.stamp=Date.now();try{localStorage.setItem(saveKey,JSON.stringify(s));return true}catch{return false}}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderGrid(){let hadFocus=$('grid').contains(document.activeElement);let cols=companyMode?26:sheet==='Training'?12:training()?7:has('expand')?16:10,rows=companyMode?100:sheet==='Training'?32:training()?7:has('expand')?30:14;let d=defs(sheet),html='<tr><th></th>'+Array.from({length:cols},(_,i)=>'<th>'+colname(i+1)+'</th>').join('')+'</tr>';for(let r=1;r<=rows;r++){html+='<tr><td>'+r+'</td>';for(let i=1;i<=cols;i++){let a=colname(i)+r,v=value(sheet,a),cl='cell'+(Object.hasOwn(d,a)&&!control(sheet,a)?' system':'')+(control(sheet,a)?' control':'')+(a===selected?' selected':'')+(training()&&lessons[s.tutorial].target===a?' focuscell':'')+(storyExtension?.legacy.visitor(s, sheet, a) ?? '');if(companyMode)cl+=storyView?.cellClass(sheet,a)??'';let kind=cellKind(sheet,a),display=typeof v==='number'?fmt(v):v;html+='<td class="'+cl+'" data-a="'+a+'" tabindex="'+(a===selected?0:-1)+'" aria-label="'+a+', '+kind+', '+esc(display)+'">'+esc(display)+'</td>'}html+='</tr>'}$('grid').innerHTML=html;if(hadFocus)focusCell()}function syncEdit(){let a=raw(sheet,selected);$('address').textContent=selected;$('cellType').textContent=cellKind(sheet,selected);$('edit').value=a;$('edit').disabled=(companyMode&&!!(dayRun||storyView?.active()))||(Object.hasOwn(defs(sheet),selected)&&!control(sheet,selected));$('apply').disabled=$('editCell').disabled=$('clearCell').disabled=$('edit').disabled}const hints=['E2: =MIN(F2,D7/C2) — process available cases within shift hours.','E2: =FLOOR(MIN(F2,D7/(C2+D2)),1)\nE3: =FLOOR(MIN(F3,MAX(0,D7-E2*(C2+D2))/(C3+D3)),1)\nE5: =SUM(E2*D2,E3*D3) — reserve review hours.','Add E4: =FLOOR(MIN(F4,MAX(0,D7-E2*(C2+D2)-E3*(C3+D3))/(C4+D4)),1)\nE5: =SUM(E2*D2,E3*D3,E4*D4)\nUse Contracts to examine changing requirements.','Use VLOOKUP(A2,Contracts!A2:D4,2,FALSE) to retrieve rates in a scratch cell. Compare revenue per hour and change department priority as needed.','Build a reconciliation formula in Audit!B5: =B3-B2. Optimize your staffing and contract mix.'];function render(){if(companyMode){renderCompany();return}$('hint').disabled=training();$('hint').textContent=s.showHint?'Hide formula hint':'Show formula hint';if(training())sheet=s.tutorial<5?'Training':'Operations';tutorialUI();let l=L(),q=scenario(),r=review(),h=s.last;$('stats').innerHTML=[['Treasury','$'+fmt(s.cash)],['Analysts',s.staff+' / '+l.staff],['Shift hours',q.budget],['Shift',s.ticks+1],['Role',l.name]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+esc(b)+'</b></div>').join('');$('objective').innerHTML='<b>'+esc(l.name)+'</b> · '+(s.level===0?'Process Accounts cases. E2 is your requested case count. B2 changes every shift; F2 includes backlog. Start paused, edit your formula, then run shifts.':s.level===1?'Compliance is now active. E3 controls cases; E5 allocates review hours. Unreviewed cases incur penalties.':s.level===2?'Client support is active. Contract workloads vary and available hours can fall. Coordinate three teams.':s.level===3?'Rates now fluctuate. Optimize service and margin using your contract table.':'Maintain a profitable, reliable operation. Reconcile the ledger.')+'<br><small>Processing uses staff hours first. Review uses any hours left. A plan above the hours available costs $12.</small>'+(s.showHint?'<div style="white-space:pre-wrap;margin-top:8px">'+esc(hints[Math.min(s.level,4)])+'</div>':'');$('recover').hidden=s.cash>=45;$('presence').textContent=storyExtension?.legacy.presence(s) ?? '';$('hire').disabled=s.staff>=l.staff||s.cash<45;$('fire').disabled=s.staff<=1;$('pause').textContent=s.paused?'Run':'Pause';$('speed').textContent='Speed: '+s.speed/1000+'s / shift';$('tabs').innerHTML=(training()?[sheet]:sheets()).map(x=>'<button data-sheet="'+x+'" class="'+(x===sheet?'active':'')+'">'+x+'</button>').join('');let line=(ok,a)=>'<div class="'+(ok?'pass':'fail')+'">'+(ok?'✓ ':'○ ')+a+'</div>';$('upgrades').innerHTML='<div class="upgrade"><b>Rolling '+l.window+'-shift review</b><p>Promotion requires every threshold simultaneously.</p>'+line(r.count>=l.window,r.count+' / '+l.window+' shifts')+line(r.sla>=l.score,fmt(r.sla*100)+'% / '+l.score*100+'% service')+line(r.profit>=l.profit,'$'+fmt(r.profit)+' / $'+l.profit+' net per shift')+line(r.quality>=.99,fmt(r.quality*100)+'% / 99% quality')+line(!r.over,r.over+' overloaded shifts / 0')+(l.unlock?'<button id="promote" '+(!r.ok?'disabled':'')+'>Accept promotion</button>':'<p>Executive operations ongoing.</p>')+'</div>';const plan=shiftPlan(q);$('plan').textContent=plan.processingHours+' h processing + '+plan.reviewHours+' h review / '+q.budget+' h available'+(plan.requested>q.budget?' · Over by '+(plan.requested-q.budget)+' h':'');$('plan').classList.toggle('fail',plan.requested>q.budget);$('report').textContent=shiftReport(h);$('help').textContent='Control cells set shift targets. Read-only cells show live inputs. Editable cells hold your own work.\n=F2  cell reference\n=MIN(F2,D7/C2)  bounded allocation\n'+Object.keys(funcs).filter(x=>has(funcs[x])).join(', ')+(has('market')?'\n=Contracts!B2':'')+(has('lookup')?'\n=VLOOKUP(A2,Contracts!A2:D4,2,FALSE)':'');$('log').textContent=s.logs.slice(-12).reverse().join('\n');renderGrid();if(!editing)syncEdit()}function commit(){if($('edit').disabled)return;s.cells[sheet]??={};s.cells[sheet][selected]=$('edit').value.trim();editing=false;$('status').textContent=sheet+'!'+selected+' · '+value(sheet,selected);render();save()}function cellKind(sh, cell) {
+  if (companyMode && storyView?.active()) return 'Read-only';
   if (control(sh, cell)) return 'Control';
   return Object.hasOwn(defs(sh), cell) ? 'Read-only' : 'Editable';
 }
@@ -111,6 +368,7 @@ function selectCell(cell) {
   renderGrid();
   syncEdit();
   focusCell();
+  if (companyMode) storyView?.inspect();
 }
 $('grid').onkeydown = event => {
   const cell = event.target.dataset.a;
@@ -136,8 +394,9 @@ $('grid').onkeydown = event => {
 function exitTrainingReplay() {
   ({ workbook: s, sheet, selected } = replay);
   replay = null;
+  document.body.classList.toggle('replaying', false);
   $('exitReplay').hidden = true;
-  $('replay').disabled = false;
+  $('replay').disabled = $('replayMenu').disabled = false;
   $('status').textContent = 'Returned to your workbook.';
   editing = false;
   render();
@@ -147,15 +406,314 @@ $('replay').onclick = () => {
   if (editing) commit();
   s.paused = true;
   replay = { workbook: s, sheet, selected };
+  document.body.classList.toggle('replaying', true);
   s = base();
   sheet = 'Training';
   selected = 'C2';
   $('about').close();
   $('exitReplay').hidden = false;
-  $('replay').disabled = true;
+  $('replay').disabled = $('replayMenu').disabled = true;
   $('status').textContent = 'Practice workbook. Your saved progress is kept separately.';
   render();
 };
+let reportsVisible = true;
+function showReports(visible) {
+  reportsVisible = visible;
+  document.body.classList.toggle('hide-reports', !visible);
+  $('toggleReports').textContent = visible ? 'Hide shift panel' : 'Show shift panel';
+}
+$('toggleReports').onclick = () => showReports(!reportsVisible);
+$('openAbout').onclick = () => $('about').showModal();
+$('editCell').onclick = () => { $('edit').focus(); $('edit').select(); };
+$('clearCell').onclick = () => {
+  $('edit').value = '';
+  commit();
+};
+$('replayMenu').onclick = () => $('replay').click();
+document.onclick = event => {
+  const command = event.target.closest('summary');
+  for (const menu of document.querySelectorAll('nav details[open]')) {
+    if (menu === command?.parentElement) continue;
+    if (!menu.contains(event.target) || event.target.closest('button')) {
+      menu.open = false;
+      if (menu.contains(document.activeElement)) menu.querySelector('summary').focus();
+    }
+  }
+};
+document.onkeydown = event => {
+  if (event.key !== 'Escape') return;
+  const menu = document.querySelector('nav details[open]');
+  if (menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+};
 $('exitReplay').onclick = exitTrainingReplay;
-$('grid').onclick=e=>{let a=e.target.dataset.a;if(a)selectCell(a)};$('grid').ondblclick=e=>{if(e.target.dataset.a&&!$('edit').disabled){$('edit').focus();$('edit').select()}};$('edit').oninput=()=>editing=true;$('edit').onkeydown=e=>{if(e.key==='Enter'){commit();$('edit').blur()}if(e.key==='Escape'){editing=false;syncEdit();$('edit').blur()}};$('apply').onclick=commit;$('tabs').onclick=e=>{if(e.target.dataset.sheet){if(editing)commit();sheet=e.target.dataset.sheet;selected='A1';render()}};$('upgrades').onclick=e=>{if(e.target.id==='promote'&&review().ok&&L().unlock){s.unlocks.push(L().unlock);s.level++;s.paused=true;s.cash+=100;log('Promotion approved: '+L().name+'. Transition stipend $100.');if(s.level===2){s.story=1;log('SYSTEM: Anonymous reviewer joined this workbook.')}render();save()}};$('hire').onclick=()=>{if(s.staff<L().staff&&s.cash>=45){s.staff++;s.cash-=45;log('Analyst onboarded.');render();save()}};$('fire').onclick=()=>{if(s.staff>1){s.staff--;log('Analyst released.');render();save()}};$('hint').onclick=()=>{s.showHint=!s.showHint;render()};$('pause').onclick=()=>{if(training())return;s.paused=!s.paused;render();save()};$('step').onclick=()=>{if(training())return;tick();render();save()};let last=Date.now();$('speed').onclick=()=>{s.speed=s.speed===3000?1000:s.speed===1000?6000:3000;render()};$('save').onclick=()=>{$('status').textContent=save()?'Saved locally.':'Local storage unavailable; export instead.'};$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...s,build:BUILD},null,2)],{type:'application/json'}));a.download='infinite-workbook-v03-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!isWorkbook(x))throw Error();s={...base(),...x,paused:true};sheet='Operations';selected='E2';editing=false;save();render()}catch{alert('Invalid v0.3 save file.')}e.target.value=''};$('recover').onclick=()=>{if(s.cash<45){s.cash=150;s.paused=true;log('Supervisor approved a recovery budget. Review your formulas before resuming.');render();save()}};$('reset').onclick=()=>{if(confirm('Erase this workbook and start over?')){s=base();sheet='Operations';selected='E2';editing=false;save();render()}};s.paused=true;if(training()){sheet=s.tutorial<5?'Training':'Operations';selected=s.tutorial<5?'C2':'E2'}render();setInterval(()=>{if(!s.paused&&Date.now()-last>=s.speed){last=Date.now();tick();render();save()}},250);
+$('grid').onclick=e=>{let a=e.target.dataset.a;if(a)selectCell(a)};$('grid').ondblclick=e=>{if(e.target.dataset.a&&!$('edit').disabled){$('edit').focus();$('edit').select()}};$('edit').oninput=()=>editing=true;$('edit').onkeydown=e=>{if(e.key==='Enter'){commit();$('edit').blur()}if(e.key==='Escape'){editing=false;syncEdit();$('edit').blur()}};$('apply').onclick=commit;$('tabs').onclick=e=>{if(e.target.dataset.sheet){if(editing)commit();sheet=e.target.dataset.sheet;selected='A1';render();if(companyMode)storyView?.inspect()}};$('upgrades').onclick=e=>{if(e.target.id==='promote'&&review().ok&&L().unlock){s.unlocks.push(L().unlock);s.level++;s.paused=true;s.cash+=100;log('Promotion approved: '+L().name+'. Transition stipend $100.');storyExtension?.legacy.afterPromotion(s, log);showReports(true);render();save()}};$('hire').onclick=()=>{if(s.staff<L().staff&&s.cash>=45){s.staff++;s.cash-=45;log('Analyst onboarded.');render();save()}};$('fire').onclick=()=>{if(s.staff>1){s.staff--;log('Analyst released.');render();save()}};$('hint').onclick=()=>{s.showHint=!s.showHint;if(s.showHint)showReports(true);render();save()};$('pause').onclick=()=>{if(training())return;s.paused=!s.paused;render();save()};$('step').onclick=()=>{if(training())return;tick();render();save()};let last=Date.now();$('speed').onclick=()=>{s.speed=s.speed===3000?1000:s.speed===1000?6000:3000;render();save()};$('save').onclick=()=>{$('status').textContent=save()?'Saved locally.':'Local storage unavailable; export instead.'};$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...s,build:BUILD},null,2)],{type:'application/json'}));a.download=companyMode?'exl-'+edition+'-save.json':'infinite-workbook-v03-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!isWorkbook(x))throw Error();s={...base(),...x,paused:true};sheet='Operations';selected='E2';editing=false;save();render()}catch{alert('Invalid v0.3 save file.')}e.target.value=''};$('recover').onclick=()=>{if(s.cash<45){s.cash=150;s.paused=true;log('Supervisor approved a recovery budget. Review your formulas before resuming.');render();save()}};$('reset').onclick=()=>{if(confirm('Erase this workbook and start over?')){s=base();sheet='Operations';selected='E2';editing=false;save();render()}};
+const edition = storyExtension ? 'story' : 'simulator';
+const companyKey = storyExtension ? 'infinite-workbook-exl-v1' : 'infinite-workbook-exl-simulator-v1';
+function acceptsCompany(state) {
+  return Company.valid(state) && (state.edition === edition || (storyExtension && state.edition == null))
+    && (!storyExtension || storyExtension.valid(state));
+}
+function prepareCompany(state) {
+  state.edition = edition;
+  return storyExtension ? storyExtension.restore(state) : state;
+}
+let dayRun = null;
+const dayLength = 12000;
+let selectedMail = -1;
+const storyView = storyExtension?.view({
+  getState: () => s,
+  getSelection: () => ({ sheet, selected }),
+  setSelection: selection => { ({ sheet, selected } = selection); editing = false; },
+  setTables: tables => { companyTables = tables; },
+  save: saveCompany,
+  render: renderCompany, renderGrid, renderTabs: renderCompanyTabs, syncEdit, dayLength,
+});
+
+function saveCompany() {
+  if (dayRun) return false;
+  try {
+    localStorage.setItem(saveKey, JSON.stringify({ ...s, build: BUILD }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function renderClock() {
+  const elapsed = dayRun ? dayRun.elapsed + (dayRun.started === null ? 0 : performance.now() - dayRun.started) : 0;
+  $('dayProgress').value = Math.min(elapsed, dayLength);
+  return elapsed;
+}
+
+function renderInbox() {
+  const unread = s.inbox.filter(message => !message.read).length;
+  $('email').textContent = unread ? 'Emails (' + unread + ')' : 'Emails';
+  $('messageList').innerHTML = s.inbox.map((message, index) =>
+    '<button type="button" data-mail="' + index + '" aria-pressed="' + (index === selectedMail) + '">' +
+    (message.read ? '' : '<strong>Unread · </strong>') + esc(message.subject) + '</button>').reverse().join('');
+  const active = s.inbox[selectedMail];
+  $('messageTitle').textContent = active?.subject ?? 'Select an email';
+  $('messageFrom').textContent = active?.from ?? '';
+  $('messageBody').textContent = active?.body ?? '';
+}
+
+function renderCompanyTabs() {
+  $('tabs').innerHTML = Company.sheets.map(name =>
+    '<button data-sheet="' + name + '" class="' + (name === sheet ? 'active' : '') + '">' + name + '</button>').join('');
+}
+
+function renderCompany() {
+  if (storyView?.render()) return;
+  companyTables = Company.tables(s);
+  $('dayLabel').textContent = 'Day ' + s.day + ' · ' + Company.date(s.day);
+  $('pause').textContent = !dayRun ? 'Dispatch' : dayRun.started === null ? 'Resume' : 'Pause';
+  $('hire').disabled = !!dayRun || !Company.canHire(s);
+  $('save').disabled = $('export').disabled = $('import').disabled = $('reset').disabled = !!dayRun;
+  renderCompanyTabs();
+  $('stats').innerHTML = '<div class="stat">Cash<b>$' + fmt(s.cash) + '</b></div>';
+  let plan;
+  try {
+    plan = dayRun?.plan ?? Company.dispatchPlan(s, cell => value('Employees', cell));
+    const { processHours, reviewHours, capacity } = Company.preview(plan);
+    const goal = Company.dayGoal(s);
+    $('plan').textContent = `Processing: ${fmt(processHours)} h · Review: ${fmt(reviewHours)} h\n` +
+      `Capacity: ${capacity} cases · Today's target (${goal.label}): ${goal.cases}`;
+  } catch (error) {
+    $('plan').textContent = error.message;
+  }
+  $('pause').disabled = !plan;
+  const last = s.last;
+  const result = last?.goal == null ? '' : last.cases === 0 ? 'Day failed · No cases delivered\n'
+    : last.goalDelivered >= last.goal ? 'Day target met\n'
+    : `Day target missed · ${last.goalDelivered}/${last.goal}\n`;
+  $('report').textContent = last
+    ? result + last.cases + ' cases delivered · $' + fmt(last.revenue) + ' revenue\n$' +
+      fmt(last.wages) + ' wages accrued · $' + fmt(last.fines) + ' hours-limit charges'
+    : 'No completed workdays.';
+  $('help').textContent = 'Edit department and planned hours on Employees. Processing completes one case per hour. Review checks two per hour. Cases need both steps before delivery.\n' +
+    'Use =$E$10 for shared hours. Payroll settles on Friday.' +
+    (s.unlocks.includes('lookup') ? '\nVLOOKUP is available. Match employee IDs to wage rates.' : '');
+  renderClock();
+  renderInbox();
+  renderGrid();
+  if (!editing) syncEdit();
+}
+
+function finishCompanyDay() {
+  const plan = dayRun?.plan ?? Company.dispatchPlan(s, cell => cell.startsWith('C') ? 'Processing' : 0);
+  editing = false;
+  Company.closeDay(s, plan);
+  storyExtension?.afterDay(s);
+  dayRun = null;
+  $('status').textContent = saveCompany() ? 'Day closed · Saved locally' : 'Day closed · Export to save';
+  renderCompany();
+}
+
+function setupInboxWindow() {
+  const inbox = $('inbox');
+  const launcher = $('email');
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  let placed = false;
+
+  function place(left, top, width, height) {
+    width = clamp(width, Math.min(240, innerWidth), innerWidth);
+    height = clamp(height, Math.min(180, innerHeight), innerHeight);
+    Object.assign(inbox.style, {
+      width: width + 'px', height: height + 'px',
+      left: clamp(left, 0, innerWidth - width) + 'px',
+      top: clamp(top, 0, innerHeight - height) + 'px',
+    });
+  }
+
+  function adjust(rect, dx, dy, resize) {
+    if (resize) {
+      place(rect.left, rect.top, Math.min(innerWidth - rect.left, rect.width + dx),
+        Math.min(innerHeight - rect.top, rect.height + dy));
+    } else {
+      place(rect.left + dx, rect.top + dy, rect.width, rect.height);
+    }
+  }
+
+  for (const [id, resize] of [['inboxMove', false], ['inboxResize', true]]) {
+    const handle = $(id);
+    let drag = null;
+    handle.onpointerdown = event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, rect: inbox.getBoundingClientRect() };
+      handle.setPointerCapture(event.pointerId);
+    };
+    handle.onpointermove = event => {
+      if (drag?.id === event.pointerId) adjust(drag.rect, event.clientX - drag.x, event.clientY - drag.y, resize);
+    };
+    handle.onlostpointercapture = () => { drag = null; };
+    handle.onkeydown = event => {
+      const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      adjust(inbox.getBoundingClientRect(), direction[0] * 16, direction[1] * 16, resize);
+    };
+  }
+
+  launcher.onclick = () => {
+    if (inbox.open) { inbox.close(); return; }
+    inbox.show();
+    const { left, top, width, height } = inbox.getBoundingClientRect();
+    place(placed ? left : innerWidth - width - 12, placed ? top : innerHeight - height - 56, width, height);
+    placed = true;
+    launcher.setAttribute('aria-expanded', 'true');
+  };
+  inbox.onclose = () => {
+    launcher.setAttribute('aria-expanded', 'false');
+    if (inbox.contains(document.activeElement) || document.activeElement === document.body) launcher.focus();
+  };
+  inbox.onkeydown = event => {
+    if (event.key === 'Escape') { event.preventDefault(); inbox.close(); }
+  };
+  window.addEventListener('resize', () => {
+    if (!inbox.open) return;
+    const { left, top, width, height } = inbox.getBoundingClientRect();
+    place(left, top, width, height);
+  });
+}
+
+function startCompany() {
+  s = prepareCompany(Company.create());
+  saveKey = companyKey;
+  try {
+    for (let suffix = 0; ; suffix++) {
+      const key = suffix ? companyKey + '-recovery-' + suffix : companyKey;
+      const stored = localStorage.getItem(key);
+      saveKey = key;
+      if (stored === null) break;
+      try {
+        const loaded = JSON.parse(stored);
+        if (acceptsCompany(loaded)) { s = prepareCompany(loaded); break; }
+      } catch {
+        // Leave incompatible data in the original slot.
+      }
+    }
+  } catch {
+    // Play continues when storage is unavailable.
+  }
+  document.body.classList.toggle('company', true);
+  document.querySelector('header h1').textContent = 'ExL';
+  sheet = 'Employees';
+  selected = 'D2';
+  $('step').textContent = 'End Day';
+  $('hire').textContent = 'Hire Alex · $150';
+  $('hire').onclick = () => {
+    if (dayRun || !Company.hire(s)) return;
+    saveCompany();
+    renderCompany();
+  };
+  $('pause').onclick = () => {
+    if (!dayRun) {
+      if (editing) commit();
+      try {
+        const plan = Company.dispatchPlan(s, cell => value('Employees', cell));
+        dayRun = { plan, elapsed: 0, started: performance.now() };
+      } catch (error) {
+        $('status').textContent = error.message;
+        return;
+      }
+    } else if (dayRun.started === null) {
+      dayRun.started = performance.now();
+    } else {
+      dayRun.elapsed += performance.now() - dayRun.started;
+      dayRun.started = null;
+    }
+    renderCompany();
+  };
+  $('step').onclick = () => {
+    if (dayRun || confirm('Close without dispatching? No cases will be delivered today.')) finishCompanyDay();
+  };
+  setupInboxWindow();
+  $('messageList').onclick = event => {
+    const button = event.target.closest('[data-mail]');
+    if (!button) return;
+    selectedMail = Number(button.dataset.mail);
+    s.inbox[selectedMail].read = true;
+    if (!dayRun) saveCompany();
+    renderInbox();
+    $('messageList').querySelector('[data-mail="' + selectedMail + '"]')?.focus();
+  };
+  $('file').onchange = async event => {
+    const file = event.target.files[0];
+    try {
+      if (!file || dayRun) return;
+      const imported = JSON.parse(await file.text());
+      if (!acceptsCompany(imported) || dayRun) throw Error();
+      s = prepareCompany(imported);
+      selectedMail = -1;
+      editing = false;
+      saveCompany();
+      renderCompany();
+    } catch {
+      $('status').textContent = 'Could not import this ExL save. Check that it belongs to this edition.';
+    } finally {
+      event.target.value = '';
+    }
+  };
+  $('reset').onclick = () => {
+    if (dayRun || !confirm('Start a new ExL company and replace this save?')) return;
+    s = prepareCompany(Company.create());
+    sheet = 'Employees';
+    selected = 'D2';
+    selectedMail = -1;
+    editing = false;
+    saveCompany();
+    renderCompany();
+  };
+  renderCompany();
+  setInterval(() => {
+    if (storyView?.update()) return;
+    if (dayRun && renderClock() >= dayLength) finishCompanyDay();
+  }, 100);
+}
+
+if(companyMode)startCompany();else {s.paused=true;if(training()){sheet=s.tutorial<5?'Training':'Operations';selected=s.tutorial<5?'C2':'E2'}render();setInterval(()=>{if(!s.paused&&Date.now()-last>=s.speed){last=Date.now();tick();render();save()}},250);
+}
 </script></body></html>

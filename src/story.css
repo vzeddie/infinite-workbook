@@ -1,0 +1,14 @@
+td.visitor { box-shadow: inset 0 0 0 2px #735286; }
+td.visitor::after { content: 'Anonymous'; position: absolute; right: 2px; top: 0; font-size: 9px; color: #3f2851; background: #efe4f5; }
+.company.midnight .layout { grid-template-columns: minmax(0, 1fr); }
+.midnight .side, .midnight nav, .midnight #email, .midnight #pause, .midnight #step { display: none; }
+.midnight .unfamiliar-name { font: italic 600 1.1em Georgia, serif; letter-spacing: .08em; text-shadow: 1px 1px #8c8c8c; }
+.midnight-closing #grid { animation: midnight-close .45s steps(1); }
+@keyframes midnight-close {
+  25% { transform: translateX(4px); }
+  50% { transform: translateX(-3px); }
+  75% { transform: translateX(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .midnight-closing #grid { animation: none; }
+}

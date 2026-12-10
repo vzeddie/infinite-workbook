@@ -1,0 +1,129 @@
+name: Release and deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'test/**'
+      - 'tools/**'
+      - '.github/**'
+      - 'release-notes/**'
+      - 'build.js'
+      - 'package*.json'
+      - 'LICENSE.md'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version bump. Auto uses release labels and defaults to minor.'
+        type: choice
+        options: [auto, major, minor, patch]
+        default: auto
+      version:
+        description: 'Optional exact version (vX.Y.Z)'
+        type: string
+
+concurrency:
+  group: infinite-workbook-release-and-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check main
+        run: bash .github/scripts/is-current.sh
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npx playwright install --with-deps chromium
+
+      - name: Select a version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_OVERRIDE: ${{ inputs.version }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          bash .github/scripts/is-current.sh
+          export TAGS="$(git tag --list)" CURRENT_TAGS="$(git tag --points-at "$GITHUB_SHA")"
+          if [[ -z "$VERSION_OVERRIDE" && ( -z "$BUMP" || "$BUMP" == auto ) ]]; then
+            LABELS=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --paginate \
+              --jq '.[] | select(.merged_at != null and .base.ref == "main") | .labels[].name')
+            export LABELS
+          fi
+          version=$(node tools/version.js)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test the release artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          asset="infinite-workbook-$VERSION.html"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            mkdir -p dist
+            gh release download "$VERSION" --pattern "$asset" --dir dist
+          else
+            node tools/release-notes.js "$VERSION" > "$RUNNER_TEMP/notes.json"
+            node build.js "$VERSION" "$RUNNER_TEMP/notes.json"
+          fi
+          WORKBOOK_ARTIFACT="$PWD/dist/$asset" npm run test:browser
+          mkdir site
+          cp "dist/$asset" site/index.html
+
+      - name: Publish the tested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          bash .github/scripts/is-current.sh
+          if ! git show-ref --verify --quiet "refs/tags/$VERSION"; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$VERSION" -f "sha=$GITHUB_SHA"
+            git fetch --quiet origin "refs/tags/$VERSION:refs/tags/$VERSION"
+          fi
+          test "$(git rev-list -n 1 "$VERSION")" = "$GITHUB_SHA"
+          if ! gh release view "$VERSION" >/dev/null 2>&1; then
+            jq -r --arg version "$VERSION" '.[] | select(.version == $version) | .body' \
+              "$RUNNER_TEMP/notes.json" > "$RUNNER_TEMP/release.md"
+            gh release create "$VERSION" "dist/infinite-workbook-$VERSION.html" \
+              --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/release.md" --latest
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Check main before deploying
+        run: bash .github/scripts/is-current.sh
+      - id: deployment
+        uses: actions/deploy-pages@v4
